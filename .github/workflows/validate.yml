@@ -1,0 +1,16 @@
+name: HACS validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check flux-solar.js && node check.cjs
+      - uses: hacs/action@main
+        with:
+          category: plugin
