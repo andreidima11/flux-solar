@@ -16,6 +16,21 @@ Add **Flux Solar** to a dashboard. The visual editor starts with no sensors sele
 type: custom:flux-solar
 ```
 
+### Calculated mode / Mod calculat (v1.1.0)
+
+For systems without a battery, select **Calculated** and choose three power sensors. Supplying `solar_to_load` in YAML selects this mode automatically. Use the solar power consumed directly by the home, excluding exports. The card adds export to this reading for production and import for consumption. It never adds the optional appliance again. Missing inputs leave affected totals blank. Choose **Direct** for a battery. Switching modes clears input fields that no longer apply.
+
+În editor alege **Calculat** pentru instalații fără baterie. La **Din panouri spre casă** selectează doar puterea consumată direct din panouri. Cardul adaugă exportul pentru a calcula producția și importul pentru a calcula consumul. Consumatorul opțional este afișat separat. Schimbarea modului șterge câmpurile care nu se mai aplică.
+
+```yaml
+type: custom:flux-solar
+solar_to_load: sensor.solar_to_home
+grid_import: sensor.grid_import
+grid_export: sensor.grid_export
+```
+
+### Direct mode / Mod direct
+
 Choose instantaneous power sensors in W or kW. Energy totals in kWh are unsupported. A dash means no valid reading. Tap a tile for the entity details.
 
 | Field | Sensor or setting |

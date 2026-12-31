@@ -34,4 +34,31 @@ assert.equal(editor.form.computeLabel({name:'solar'}),'Producție');
 editor.form['value-changed']({detail:{value:{solar:'sensor.test'}}});
 assert.equal(editor.event.detail.config.solar,'sensor.test');
 editor.hass={language:'es'};assert.equal(editor.form.computeLabel({name:'solar'}),'Production');
-console.log('OK')
+const calc={solar_to_load:'d',grid_import:'i',grid_export:'e',extra:'x'};
+card.setConfig(calc);
+const show=(d,i,e)=>{card.hass={language:'ro',states:{d,i,e,x:v(500,'W')}}};
+show(v(3000,'W'),v(0),v(2));
+assert.deepEqual([value('solar'),value('load'),value('extra')],['5','3','500']);
+assert.equal(card.q('header small').textContent,'↗ Export net');
+card.q('.load').onclick();assert.equal(card.event.detail.entityId,'d');
+const shared={i:v(500,'W'),e:v(0)};
+for(const n of [1,2]){
+ card.hass={language:'en',states:{...shared,d:v(n)}};
+ assert.equal(value('load'),String(n+.5));
+}
+show(v(0),v(.75),v(0));assert.equal(value('load'),'750');assert.equal(value('solar'),'0');
+show(v(2),v('unknown'),v(-1));assert.equal(value('solar'),'3');assert.equal(value('load'),'—');
+show(v(2),v(.2),v('unavailable'));assert.equal(value('solar'),'—');assert.equal(value('load'),'2,2');
+show(v(2,'kWh'),v(.2),v(1));assert.equal(value('solar'),'—');assert.equal(value('load'),'—');
+card.setConfig({...calc,battery:'b'});show(v(3),v(0),v(2));assert.equal(value('solar'),'—');
+editor.setConfig(calc);editor.hass={language:'ro'};
+assert.equal(editor.form.data.mode,'calculated');
+assert.equal(editor.form.computeLabel({name:'solar_to_load'}),'Din panouri spre casă');
+assert.deepEqual(editor.form.schema.filter(f=>f.required).map(f=>f.name),['mode','solar_to_load','grid_import','grid_export']);
+editor.form['value-changed']({detail:{value:{...calc,mode:'direct'}}});
+assert.equal(editor.event.detail.config.solar_to_load,undefined);
+assert(editor.form.schema.some(f=>f.name==='battery'));
+editor.form['value-changed']({detail:{value:{...config,mode:'calculated'}}});
+assert.equal(editor.event.detail.config.battery,undefined);
+assert.equal(editor.event.detail.config.grid_import,'i');
+console.log('Direct and calculated modes OK');

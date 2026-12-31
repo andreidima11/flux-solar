@@ -1,4 +1,4 @@
-// Flux solar 1.0 • Lovelace • fără dependențe
+// Flux solar 1.1.0 • Lovelace • fără dependențe
 (() => {
 const icons = {
  solar:'M8 7a4 4 0 0 1 8 0M12 1v1M4 4l1 1m14 0 1-1M4 10h16l2 10H2zM9 10 8 20m7-10 1 10M3 15h18',
@@ -48,10 +48,12 @@ footer em{font-size:3.1cqw;font-style:normal}
 const paths=['M33 15H36Q43 15 43 22V30L45 35.5','M57 15H54Q47 15 47 22V30L45 35.5','M33 56H36Q43 56 43 49V41L45 35.5','M57 56H54Q47 56 47 49V41L45 35.5'];
 const language=h=>/^ro([-_]|$)/i.test(h?.language||h?.locale?.language||'')?'ro':'en';
 const strings={
- ro:{title:'Flux de energie',solar:'Producție',load:'Consum',grid_import:'Din rețea',grid_export:'Livrat în rețea',extra:'Consumator',battery:'Baterie',battery_soc:'Nivel baterie (%)',extra_name:'Nume consumator',extra_icon:'Pictogramă consumator',invert_battery:'Putere pozitivă la descărcare',optional:'Opțional',charge:'Încarcă',discharge:'Descarcă',idle:'Repaus',missing:'Fără date',setup:'Alege senzorii',imp:'↙ Import net',exp:'↗ Export net',balanced:'În echilibru',hint:'Alege senzori de putere în W sau kW. Pentru baterie, valorile pozitive indică încărcarea dacă nu inversezi semnul.'},
- en:{title:'Energy flow',solar:'Production',load:'Consumption',grid_import:'Grid import',grid_export:'Grid export',extra:'Appliance',battery:'Battery',battery_soc:'Battery level (%)',extra_name:'Appliance name',extra_icon:'Appliance icon',invert_battery:'Positive power means discharging',optional:'Optional',charge:'Charging',discharge:'Discharging',idle:'Idle',missing:'No data',setup:'Select sensors',imp:'↙ Net import',exp:'↗ Net export',balanced:'Balanced',hint:'Choose power sensors in W or kW. Positive battery values mean charging unless you reverse the sign.'}
+ ro:{mode:'Mod de calcul',direct:'Direct',calculated:'Calculat',solar_to_load:'Din panouri spre casă',calcHint:'Fără baterie. Alege puterea consumată direct din panouri, importul și exportul în W sau kW. Consumatorul suplimentar nu se adună la total.',conflict:'Verifică bateria',title:'Flux de energie',solar:'Producție',load:'Consum',grid_import:'Din rețea',grid_export:'Livrat în rețea',extra:'Consumator',battery:'Baterie',battery_soc:'Nivel baterie (%)',extra_name:'Nume consumator',extra_icon:'Pictogramă consumator',invert_battery:'Putere pozitivă la descărcare',optional:'Opțional',charge:'Încarcă',discharge:'Descarcă',idle:'Repaus',missing:'Fără date',setup:'Alege senzorii',imp:'↙ Import net',exp:'↗ Export net',balanced:'În echilibru',hint:'Alege senzori de putere în W sau kW. Pentru baterie, valorile pozitive indică încărcarea dacă nu inversezi semnul.'},
+ en:{mode:'Power calculation',direct:'Direct',calculated:'Calculated',solar_to_load:'Solar to home',calcHint:'For systems without a battery. Select solar power used directly at home, grid import and export in W or kW. Appliance power is already included.',conflict:'Check battery',title:'Energy flow',solar:'Production',load:'Consumption',grid_import:'Grid import',grid_export:'Grid export',extra:'Appliance',battery:'Battery',battery_soc:'Battery level (%)',extra_name:'Appliance name',extra_icon:'Appliance icon',invert_battery:'Positive power means discharging',optional:'Optional',charge:'Charging',discharge:'Discharging',idle:'Idle',missing:'No data',setup:'Select sensors',imp:'↙ Net import',exp:'↗ Net export',balanced:'Balanced',hint:'Choose power sensors in W or kW. Positive battery values mean charging unless you reverse the sign.'}
 };
 const main=['solar','grid_import','load','grid_export'];
+const calculated=c=>c.mode==='calculated'||(!c.mode&&!!c.solar_to_load);
+const inputs=c=>calculated(c)?['solar_to_load','grid_import','grid_export']:main;
 class FluxEditor extends HTMLElement {
  constructor(){
   super();this.attachShadow({mode:'open'});
@@ -63,6 +65,9 @@ class FluxEditor extends HTMLElement {
     const key=field.name;
     if(e.detail.value[key]==null||e.detail.value[key]==='')delete config[key];
    }
+   if(calculated(config)){
+    for(const key of ['solar','load','battery','battery_soc','invert_battery'])delete config[key];
+   }else delete config.solar_to_load;
    this.setConfig(config);
    this.dispatchEvent(new CustomEvent('config-changed',{detail:{config},bubbles:true,composed:true}));
   });
@@ -73,15 +78,25 @@ class FluxEditor extends HTMLElement {
   if(!this.h||!this.config)return;
   const lang=language(this.h),t=strings[lang],f=this.form;
   f.hass=this.h;
-  if(this.langKey!==lang){
+  const calc=calculated(this.config),mode=calc?'calculated':'direct';
+  if(this.langKey!==lang||this.mode!==mode){
    this.langKey=lang;
-   this.shadowRoot.querySelector('p').textContent=t.hint;
-   f.computeLabel=({name})=>t[name]+(main.includes(name)?'':' · '+t.optional);
-   f.schema=[...main,'battery','battery_soc','invert_battery','extra','extra_name','extra_icon'].map(name=>({
-    name,required:main.includes(name),selector:name==='invert_battery'?{boolean:{}}:name==='extra_name'?{text:{}}:name==='extra_icon'?{icon:{}}:{entity:{domain:'sensor'}}
-   }));
+   this.mode=mode;
+   const required=inputs(this.config);
+   this.shadowRoot.querySelector('p').textContent=calc?t.calcHint:t.hint;
+   f.computeLabel=({name})=>t[name]+(name==='mode'||required.includes(name)?'':' · '+t.optional);
+   const fields=[...required,...(calc?[]:['battery','battery_soc','invert_battery']),'extra','extra_name','extra_icon'];
+   f.schema=[
+    {name:'mode',required:true,selector:{select:{mode:'dropdown',options:['direct','calculated'].map(value=>({value,label:t[value]}))}}},
+    ...fields.map(name=>({
+     name,required:required.includes(name),selector:name==='invert_battery'?{boolean:{}}:name==='extra_name'?{text:{}}:name==='extra_icon'?{icon:{}}:{entity:{domain:'sensor'}}
+    }))
+   ];
   }
-  f.data=this.config;
+  if(this.formConfig!==this.config){
+   this.formConfig=this.config;
+   f.data={...this.config,mode};
+  }
  }
 }
 class FluxSolar extends HTMLElement {
@@ -109,8 +124,11 @@ class FluxSolar extends HTMLElement {
     const ha=document.createElement('ha-icon');ha.setAttribute('icon',c.extra_icon);
     el.querySelector('i').replaceChildren(ha);
    }
-   el.disabled=!c[k];el.title=c[k]||t.setup;
-   el.onclick=()=>this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:c[k]},bubbles:true,composed:true}));
+   const derived=calculated(c)&&(k==='solar'||k==='load');
+   const id=derived?c.solar_to_load:c[k];
+   el.disabled=!id;
+   el.title=derived?t.solar_to_load+' + '+t[k==='solar'?'grid_export':'grid_import']:id||t.setup;
+   el.onclick=()=>this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:id},bubbles:true,composed:true}));
   });
  }
  update(){
@@ -118,7 +136,7 @@ class FluxSolar extends HTMLElement {
   const lang=language(this.h),t=strings[lang];
   if(this.langKey!==lang)this.build(lang);
   const c=this.cfg,state=k=>this.h.states[c[k]];
-  const refs=[...this.keys,'battery_soc'].map(state);
+  const refs=[...this.keys,'battery_soc','solar_to_load'].map(state);
   if(this.last&&refs.every((r,i)=>r===this.last[i]))return;
   this.last=refs;
   const read=k=>{
@@ -129,8 +147,15 @@ class FluxSolar extends HTMLElement {
    return u==='w'?v/1000:u==='kw'?v:null;
   };
   const val=Object.fromEntries(this.keys.map(k=>[k,read(k)]));
+  const conflict=calculated(c)&&!!c.battery;
+  if(calculated(c)){
+   const direct=conflict?null:read('solar_to_load');
+   const total=grid=>direct==null||grid==null?null:Math.abs(direct)+Math.abs(grid);
+   val.solar=total(val.grid_export);
+   val.load=total(val.grid_import);
+  }
   const soc=read('battery_soc'),a=Math.abs(val.grid_import),b=Math.abs(val.grid_export);
-  this.q('header small').textContent=main.some(k=>!c[k])?t.setup:val.grid_import==null||val.grid_export==null?t.missing:a>b?t.imp:a<b?t.exp:t.balanced;
+  this.q('header small').textContent=conflict?t.conflict:inputs(c).some(k=>!c[k])?t.setup:main.some(k=>val[k]==null)?t.missing:a>b?t.imp:a<b?t.exp:t.balanced;
   const wires=this.shadowRoot.querySelectorAll('g');
   this.keys.forEach((k,i)=>{
    let v=val[k], status=['↘','↙','↙','↘'][i]||'';
