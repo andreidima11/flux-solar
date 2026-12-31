@@ -10,6 +10,12 @@ The illustrated house shows live paths between the rooftop panels, inverter, gri
 
 In HACS, open the three-dot menu and select **Custom repositories**. Add this repository's GitHub URL as **Dashboard**. Find **Flux Solar**, download it and refresh Home Assistant. Remove any older manual resource for the same card to avoid loading two copies.
 
+## Appearance / Aspect
+
+Choose **Theme** in the visual editor. The default `appearance: auto` follows the Home Assistant light/dark setting and recognizes Noctis by name. Use `appearance: noctis` to force the Noctis palette, including when a dashboard overrides the profile theme. Other options are `light` and `dark`. The outer corners follow the native Home Assistant card style.
+
+În editor alege **Temă**. Poți selecta Automat, Luminoasă, Întunecată sau Noctis. Pentru Noctis poți adăuga `appearance: noctis` la configurația existentă. Colțurile exterioare urmează tema Home Assistant.
+
 ## Configuration
 
 Add **Flux Solar** to a dashboard. The visual editor starts with no sensors selected. To start from a manual card, enter the following and switch to the visual editor.

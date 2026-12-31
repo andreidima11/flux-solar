@@ -16,7 +16,7 @@ require('./flux-solar.js');
 const C=customElements.get('flux-solar'), card=new C();
 assert.deepEqual(C.getStubConfig(),{});
 card.setConfig({}); card.hass={language:'ro',states:{}};
-assert.equal(card.q('header small').textContent,'Alege senzorii');
+assert.equal(card.q('main')['aria-label'],'Flux de energie · Alege senzorii');
 const config={solar:'s',grid_import:'i',grid_export:'e',load:'l',battery:'b',extra:'x'};
 const v=(state,u='kW')=>({state:String(state),attributes:{unit_of_measurement:u}});
 const states={s:v(1250,'W'),i:v(0),e:v(.1),l:v('unavailable'),b:v(-1)};
@@ -39,7 +39,7 @@ card.setConfig(calc);
 const show=(d,i,e)=>{card.hass={language:'ro',states:{d,i,e,x:v(500,'W')}}};
 show(v(3000,'W'),v(0),v(2));
 assert.deepEqual([value('solar'),value('load'),value('extra')],['5','3','500']);
-assert.equal(card.q('header small').textContent,'↗ Export net');
+assert.equal(card.q('main')['aria-label'],'Flux de energie · ↗ Export net');
 card.q('.load').onclick();assert.equal(card.event.detail.entityId,'d');
 const shared={i:v(500,'W'),e:v(0)};
 for(const n of [1,2]){
@@ -79,3 +79,20 @@ assert(!card.shadowRoot.innerHTML.includes('M462 678H324'));
 assert(!card.shadowRoot.innerHTML.includes('M807 678V601'));
 assert(card.shadowRoot.innerHTML.includes('data:image/webp;base64,'));
 console.log('Flow visibility, battery direction and optional equipment OK');
+
+assert(!card.shadowRoot.innerHTML.includes('<header>'));
+assert(!card.shadowRoot.innerHTML.includes('border-radius:6.5cqw'));
+const look=()=>card.q('ha-card')['data-look'];
+card.setConfig(calc);
+card.hass={language:'ro',states,themes:{darkMode:false}};
+assert.equal(look(),'light');
+card.hass={language:'ro',states,themes:{darkMode:true}};
+assert.equal(look(),'dark');
+card.hass={language:'ro',states,themes:{darkMode:true},selectedTheme:{theme:'Noctis'}};
+assert.equal(look(),'noctis');
+for(const appearance of ['light','dark','noctis']){
+ card.setConfig({...calc,appearance});show(v(3),v(0),v(2));
+ assert.equal(look(),appearance);assert.equal(value('solar'),'5');
+}
+assert.equal(editor.form.schema.find(f=>f.name==='appearance').selector.select.options.length,4);
+console.log('Themes, live switching, header removal and native corners OK');
