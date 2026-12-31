@@ -6,6 +6,31 @@ The illustrated house shows live paths between the rooftop panels, inverter, gri
 
 ![Flux Solar in Noctis, live and history views with simulated readings](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
 
+## Inverter / Invertor
+
+Tap the small square inverter on the wall under the solar panels. The **Inverter** tab in the card editor has 13 optional entity selectors. Tap any reading to see its Home Assistant details. **Live** returns to the house. The page shows configured readings only, with a dash for unavailable data. Values use the units and display precision of Home Assistant.
+
+În editorul cardului deschide fila **Invertor** și alege entitățile disponibile. Apasă invertorul desenat sub panouri pentru datele în timp real. Pentru detalii apasă o valoare, iar pentru revenire apasă **Acum**. Configurarea este independentă de modul Direct sau Calculat.
+
+Optional YAML block to add alongside the existing card fields. Replace these examples with your own entity IDs.
+
+```yaml
+inverter:
+  status: sensor.inverter_status
+  temperature: sensor.inverter_temperature
+  efficiency: sensor.inverter_efficiency
+  frequency: sensor.inverter_frequency
+  voltage_a: sensor.voltage_a
+  voltage_b: sensor.voltage_b
+  voltage_c: sensor.voltage_c
+  voltage_ab: sensor.voltage_ab
+  voltage_bc: sensor.voltage_bc
+  voltage_ca: sensor.voltage_ca
+  current_a: sensor.current_a
+  current_b: sensor.current_b
+  current_c: sensor.current_c
+```
+
 ## History / Istoric
 
 Tap **History** to open today in Home Assistant’s time zone. Choose a date, step through days with the arrows or tap **Today**. Select a daily total to chart it, then tap a bar for the hourly reading. Refresh updates the selected day. **Live** returns to the house.

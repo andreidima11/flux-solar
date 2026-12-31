@@ -1,4 +1,4 @@
-// Flux solar 1.4.1 • Lovelace • fără dependențe
+// Flux solar 1.5.0 • Lovelace • fără dependențe
 (() => {
 const icons = {
  solar:'M8 7a4 4 0 0 1 8 0M12 1v1M4 4l1 1m14 0 1-1M4 10h16l2 10H2zM9 10 8 20m7-10 1 10M3 15h18',
@@ -142,10 +142,95 @@ const strings={
 const main=['solar','grid_import','load','grid_export'];
 const calculated=c=>c.mode==='calculated'||(!c.mode&&!!c.solar_to_load);
 const inputs=c=>calculated(c)?['solar_to_load','grid_import','grid_export']:main;
+const invText={
+ ro:{general:'General',title:'Invertor',status:'Stare',temperature:'Temperatură',efficiency:'Eficiență',frequency:'Frecvență',phase:'Tensiune pe fază',pair:'Tensiune între faze',current:'Intensitatea curentului',hint:'Alege senzorii disponibili. Toate câmpurile sunt opționale. Apasă invertorul de pe casă pentru a vedea valorile.',empty:'Deschide editorul cardului și alege senzorii în fila Invertor.',back:'Acum'},
+ en:{general:'General',title:'Inverter',status:'Status',temperature:'Temperature',efficiency:'Efficiency',frequency:'Frequency',phase:'Phase voltage',pair:'Line-to-line voltage',current:'Phase current',hint:'Choose available sensors. All fields are optional. Tap the inverter on the house to see readings.',empty:'Open the card editor and select sensors in the Inverter tab.',back:'Live'}
+};
+const invGroups=[
+ ['',['status','temperature','efficiency','frequency']],
+ ['phase',['voltage_a','voltage_b','voltage_c']],
+ ['pair',['voltage_ab','voltage_bc','voltage_ca']],
+ ['current',['current_a','current_b','current_c']]
+];
+const invFields=invGroups.flatMap(([,keys])=>keys);
+function invLabel(t,key,full=false){
+ if(t[key])return t[key];
+ const phase=key.split('_')[1].toUpperCase().split('').join('–');
+ return full?t[invGroups.find(([,keys])=>keys.includes(key))[0]]+' · '+phase:phase;
+}
+const invCss=`
+.scene button.inv-open{position:absolute;left:33.98%;top:66.55%;transform:translate(-50%,-50%);width:max(44px,13cqw);height:max(44px,13cqw);padding:0;border:0;background:transparent;box-shadow:none;display:grid;place-items:center;touch-action:manipulation}
+.inv-open::before{content:'';width:7.8cqw;height:7.5cqw;border:1px solid #3884dc8c;border-radius:1.9cqw;box-shadow:0 0 0 .75cqw #3788ec1a}
+.inv-open:hover::before,.inv-open:focus-visible::before{border-color:var(--accent,#145cb8);box-shadow:0 0 0 1cqw #3788ec40}
+.inverter{padding:4cqw 3.5cqw;min-height:84cqw;--dim:#485e73}
+.night .inverter{--dim:var(--muted)}
+.inv-top{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;margin-bottom:4cqw}
+.inv-top b{font-size:5.1cqw;letter-spacing:-.16cqw}
+.inv-top button{justify-self:start;height:auto;padding:2.5cqw 3.5cqw;min-height:10cqw;justify-content:center;font-weight:550}
+.inv-group h3{margin:4.5cqw 0 1.8cqw 1cqw;color:var(--dim);font:550 3.7cqw system-ui}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(29%,1fr));gap:2cqw}
+.inv-grid button{height:auto;min-height:18cqw;min-width:0;gap:1.5cqw;justify-content:center}
+.inv-grid button span{font-size:3.3cqw;color:var(--dim);overflow-wrap:anywhere;max-width:100%}
+.inv-grid button b{font-size:4.45cqw;letter-spacing:-.15cqw;line-height:1.25;overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}
+.inv-grid .inv-status{grid-column:1/-1;min-height:13cqw;flex-direction:row;align-items:center;justify-content:space-between}
+.inv-status b{color:var(--accent,#185ea7);text-align:right}
+.inv-grid button[data-missing=true] b{color:var(--dim)}
+.inv-empty{margin:12cqw 3cqw;text-align:center;line-height:1.6;color:var(--dim)}
+`;
+function invHTML(t,keys){
+ const parts=invGroups.map(([group,fields])=>{
+  const items=fields.filter(k=>keys.includes(k));
+  if(!items.length)return '';
+  return `<div class="inv-group">${group?`<h3>${t[group]}</h3>`:''}
+   <div class="inv-grid">${items.map(k=>`<button type="button" class="inv-${k}"><span>${invLabel(t,k)}</span><b>—</b></button>`).join('')}</div></div>`;
+ }).join('');
+ return `<section class="inverter" hidden><div class="inv-top"><button type="button" class="inv-back">‹ ${t.back}</button><b>${t.title}</b></div>${parts||`<p class="inv-empty">${t.empty}</p>`}</section>`;
+}
+const invEditorHTML=`<style>
+ [hidden]{display:none!important}
+ .tabs{display:flex;gap:4px;border-bottom:1px solid var(--divider-color,#aaa5);margin:8px 0}
+ .tabs button{flex:1;background:none;color:var(--secondary-text-color);border:0;border-bottom:3px solid transparent;padding:12px 4px;cursor:pointer;font:inherit;font-weight:500}
+ .tabs button[aria-selected=true]{border-color:var(--primary-color);color:var(--primary-color)}
+ p{font-size:14px;line-height:1.45;color:var(--secondary-text-color)}
+ </style><div class="tabs" role="tablist">
+ <button type="button" id="general" role="tab" aria-controls="general-pane"></button>
+ <button type="button" id="inv" role="tab" aria-controls="inv-pane"></button></div>
+ <div id="general-pane" role="tabpanel" aria-labelledby="general"><p></p><ha-form></ha-form></div>
+ <div id="inv-pane" role="tabpanel" aria-labelledby="inv" hidden><p></p><ha-form></ha-form></div>`;
 class FluxEditor extends HTMLElement {
  constructor(){
   super();this.attachShadow({mode:'open'});
-  this.shadowRoot.innerHTML='<p></p><ha-form></ha-form>';
+  this.shadowRoot.innerHTML=invEditorHTML;
+  const q=sel=>this.shadowRoot.querySelector(sel);
+  this.invForm=q('#inv-pane ha-form');
+  const activate=(active,focus=false)=>{
+   for(const id of ['general','inv']){
+    const b=q('#'+id),selected=id===active;
+    b.setAttribute('aria-selected',String(selected));
+    b.tabIndex=selected?0:-1;
+    q('#'+id+'-pane').hidden=!selected;
+    if(focus&&selected)b.focus();
+   }
+  };
+  for(const id of ['general','inv']){
+   const b=q('#'+id);
+   b.onclick=()=>activate(id);
+   b.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    activate(e.key==='Home'?'general':e.key==='End'?'inv':id==='inv'?'general':'inv',true);
+   };
+  }
+  activate('general');
+  this.invForm.addEventListener('value-changed',e=>{
+   const config={...this.config},inverter={};
+   for(const k of invFields)if(e.detail.value[k])inverter[k]=e.detail.value[k];
+   if(Object.keys(inverter).length)config.inverter=inverter;
+   else delete config.inverter;
+   this.setConfig(config);
+   this.dispatchEvent(new CustomEvent('config-changed',{detail:{config},bubbles:true,composed:true}));
+  });
+
   this.form=this.shadowRoot.querySelector('ha-form');
   this.form.addEventListener('value-changed',e=>{
    const config={...this.config,...e.detail.value};
@@ -166,6 +251,15 @@ class FluxEditor extends HTMLElement {
   if(!this.h||!this.config)return;
   const lang=language(this.h),t=strings[lang],f=this.form;
   f.hass=this.h;
+  this.invForm.hass=this.h;
+  if(this.langKey!==lang){
+   const inv=invText[lang];
+   this.shadowRoot.querySelector('#general').textContent=inv.general;
+   this.shadowRoot.querySelector('#inv').textContent=inv.title;
+   this.shadowRoot.querySelector('#inv-pane p').textContent=inv.hint;
+   this.invForm.computeLabel=({name})=>invLabel(inv,name,true);
+   this.invForm.schema=invFields.map(name=>({name,selector:{entity:name==='status'?{}:{domain:'sensor'}}}));
+  }
   const calc=calculated(this.config),mode=calc?'calculated':'direct';
   if(this.langKey!==lang||this.mode!==mode){
    this.langKey=lang;
@@ -184,7 +278,9 @@ class FluxEditor extends HTMLElement {
   }
   if(this.formConfig!==this.config){
    this.formConfig=this.config;
-   f.data={...this.config,mode,appearance:this.config.appearance??(looks.includes(this.config.theme)?this.config.theme:'auto')};
+   this.invForm.data={...this.config.inverter};
+   const {inverter,...general}=this.config;
+   f.data={...general,mode,appearance:this.config.appearance??(looks.includes(this.config.theme)?this.config.theme:'auto')};
   }
  }
 }
@@ -368,20 +464,24 @@ class FluxSolar extends HTMLElement {
   const c=this.cfg,t=strings[lang];
   this.langKey=lang;this.last=null;
   this.fmt=new Intl.NumberFormat(lang,{maximumFractionDigits:2});
+  this.invFmt=new Intl.NumberFormat(lang,{maximumFractionDigits:4});
+  this.invKeys=invFields.filter(k=>typeof c.inverter?.[k]==='string'&&c.inverter[k].trim());
   this.keys=[...main,...['battery','extra'].filter(k=>c[k])];
   const tile=k=>`<button type="button" class="${k}"><span class="row"><i>${icon(k.startsWith('grid')?'grid':k)}</i><em></em></span><strong></strong><label></label></button>`;
-  this.shadowRoot.innerHTML=`<style>${css}${histCSS}</style><ha-card><div class="live">
+  this.shadowRoot.innerHTML=`<style>${css}${histCSS}${invCss}</style><ha-card><div class="live">
    <main><div class="scene">${nightHouse}
     <svg class="wire" viewBox="0 0 1536 1024" aria-hidden="true">
      ${this.keys.map(wire).join('')}
      ${c.battery?pack:''}${c.extra?device:''}
     </svg>
+    <button class="inv-open" type="button"></button>
    </div>${tile('solar')}</main>
    <div class="stats">${['grid_import','grid_export','load'].map(tile).join('')}</div>
-   <footer>${this.keys.slice(4).map(tile).join('')}</footer>${historyHTML(historyText[lang])}</ha-card>`;
+   <footer>${this.keys.slice(4).map(tile).join('')}</footer>${historyHTML(historyText[lang])}${invHTML(invText[lang],this.invKeys)}</ha-card>`;
   this.q=s=>this.shadowRoot.querySelector(s);
   this.currentLook=null;
   this.initHistory(lang);
+  this.initInverter(lang);
   this.keys.forEach(k=>{
    const el=this.q('.'+k);
    el.querySelector('label').textContent=k==='extra'&&c.extra_name?c.extra_name:t[k];
@@ -395,6 +495,50 @@ class FluxSolar extends HTMLElement {
    el.title=derived?t.solar_to_load+' + '+t[k==='solar'?'grid_export':'grid_import']:id||t.setup;
    el.onclick=()=>this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:id},bubbles:true,composed:true}));
   });
+ }
+ initInverter(lang){
+  const q=this.q,t=invText[lang],trigger=q('.inv-open'),back=q('.inv-back');
+  this.invRefs=null;
+  trigger.setAttribute('aria-label',t.title);
+  trigger.title=t.title;
+  const toggle=(open,focus=true)=>{
+   this.invOpen=open;
+   q('.inverter').hidden=!open;
+   q('.live').hidden=open||!!this.historyDay;
+   if(open)this.updateInverter();
+   if(focus)(open?back:trigger).focus();
+  };
+  trigger.onclick=()=>toggle(true);
+  back.onclick=()=>toggle(false);
+  q('.inverter').onkeydown=ev=>{if(ev.key==='Escape'){ev.stopPropagation();toggle(false)}};
+  for(const key of this.invKeys){
+   const el=q('.inv-'+key),entityId=this.cfg.inverter[key];
+   el.title=entityId;
+   el.onclick=()=>this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId},bubbles:true,composed:true}));
+  }
+  toggle(!!this.invOpen,false);
+ }
+ updateInverter(){
+  if(!this.invOpen)return;
+  const h=this.h;
+  const refs=this.invKeys.map(k=>h.states[this.cfg.inverter[k]]);
+  this.invKeys.forEach((key,i)=>{
+   const state=refs[i];
+   if(this.invRefs&&this.invRefs[i]===state)return;
+   const el=this.q('.inv-'+key),raw=state?.state;
+   const missing=raw==null||raw===''||raw==='unavailable'||raw==='unknown';
+   let value='—';
+   if(!missing){
+    const number=Number(raw);
+    const unit=state.attributes?.unit_of_measurement||'';
+    const fallback=(key==='status'||!Number.isFinite(number)?raw:this.invFmt.format(number))+(unit?' '+unit:'');
+    try{value=h.formatEntityState?.(state)||fallback}catch{value=fallback}
+   }
+   el.setAttribute('data-missing',String(missing));
+   el.querySelector('b').textContent=value;
+   el.setAttribute('aria-label',invLabel(invText[this.langKey],key,true)+' · '+value);
+  });
+  this.invRefs=refs;
  }
  initHistory(lang){
   const q=this.q,t=this.ht={...strings[lang],...historyText[lang]};
@@ -531,6 +675,7 @@ class FluxSolar extends HTMLElement {
    el.setAttribute('class',look==='light'?'day':'night');
    this.currentLook=look;
   }
+  this.updateInverter();
   const refs=[...this.keys,'battery_soc','solar_to_load'].map(state);
   if(this.last&&refs.every((r,i)=>r===this.last[i]))return;
   this.last=refs;
