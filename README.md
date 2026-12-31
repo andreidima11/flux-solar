@@ -2,7 +2,9 @@
 
 A Home Assistant dashboard card for live solar production, household demand and two-way grid power. Add a battery and one separately measured appliance if needed.
 
-![Example power flow diagram with simulated readings](flow.svg)
+The illustrated house shows live paths between the rooftop panels, inverter, grid and household. The optional battery changes direction when it discharges. Inactive paths stop moving. The illustration is embedded in the card and loads locally.
+
+![Power flow schematic, simulated values](flow.svg)
 
 ## Install with HACS
 

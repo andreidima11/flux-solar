@@ -1,11 +1,11 @@
 const assert=require('node:assert/strict');
 class Element {
- constructor(){this.nodes={};this.style={};this.lastChild={setAttribute(){}}}
+ constructor(){this.nodes={};this.style={};this.lastChild={setAttribute(k,v){this[k]=v}}}
  attachShadow(){this.shadowRoot=new Element()}
  querySelector(s){return this.nodes[s]??=new Element()}
- querySelectorAll(){return [0,1,2,3].map(()=>new Element())}
+ querySelectorAll(){return this.lines??=Array.from({length:6},()=>new Element())}
  append(n){this.unit=n.textContent}
- setAttribute(){}
+ setAttribute(k,v){this[k]=v}
  addEventListener(k,f){this[k]=f}
  dispatchEvent(e){this.event=e}
 }
@@ -62,3 +62,20 @@ editor.form['value-changed']({detail:{value:{...config,mode:'calculated'}}});
 assert.equal(editor.event.detail.config.battery,undefined);
 assert.equal(editor.event.detail.config.grid_import,'i');
 console.log('Direct and calculated modes OK');
+const lines=card.shadowRoot.lines;
+card.setConfig(calc);
+show(v(3000,'W'),v(0),v(2));
+assert.deepEqual(lines.slice(0,4).map(n=>n.lastChild.visibility),['visible','hidden','visible','visible']);
+assert.equal(lines[4].lastChild.visibility,'visible');
+show(v(0),v(1250,'W'),v(0));
+assert.deepEqual(lines.slice(0,4).map(n=>n.lastChild.visibility),['hidden','visible','visible','hidden']);
+card.setConfig(config);
+card.hass={language:'ro',states};
+assert.equal(lines[4].lastChild.class,'pulse reverse');
+card.setConfig({...config,invert_battery:true});
+assert.equal(lines[4].lastChild.class,'pulse');
+card.setConfig({});
+assert(!card.shadowRoot.innerHTML.includes('M462 678H324'));
+assert(!card.shadowRoot.innerHTML.includes('M807 678V601'));
+assert(card.shadowRoot.innerHTML.includes('data:image/webp;base64,'));
+console.log('Flow visibility, battery direction and optional equipment OK');
