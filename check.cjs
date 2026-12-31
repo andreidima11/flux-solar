@@ -14,7 +14,7 @@ global.document={createElement:k=>new (customElements.get(k)||Element)()};
 global.CustomEvent=class{constructor(k,o){this.detail=o.detail}};
 require('./flux-solar.js');
 const C=customElements.get('flux-solar'), card=new C();
-assert.deepEqual(C.getStubConfig(),{});
+assert.deepEqual(C.getStubConfig(),{appearance:'vantis'});
 card.setConfig({}); card.hass={language:'ro',states:{}};
 assert.equal(card.q('main')['aria-label'],'Flux de energie · Alege senzorii');
 const config={solar:'s',grid_import:'i',grid_export:'e',load:'l',battery:'b',extra:'x'};
@@ -94,7 +94,7 @@ for(const appearance of ['light','dark','noctis']){
  card.setConfig({...calc,appearance});show(v(3),v(0),v(2));
  assert.equal(look(),appearance);assert.equal(value('solar'),'5');
 }
-assert.equal(editor.form.schema.find(f=>f.name==='appearance').selector.select.options.length,4);
+assert.equal(editor.styleForm.schema.find(f=>f.name==='appearance').selector.select.options.length,6);
 console.log('Themes, live switching, header removal and native corners OK');
 Object.assign(Element.prototype,{
  focus(){},getAttribute(k){return this[k]},
@@ -212,3 +212,33 @@ assert.deepEqual(ic.invKeys,['status']);
 ic.setConfig(calc);assert(ic.shadowRoot.innerHTML.includes('class="inv-empty"'));
 ie.invForm['value-changed']({detail:{value:{}}});assert(!ie.event.detail.config.inverter);
 console.log('Inverter editor, live values, navigation, localization and partial configuration OK');
+
+const compactCard=new C();
+compactCard.setConfig({...calc,compact:true,appearance:'vantis',language:'ro',size:'small',name:'Acasă'});
+compactCard.hass={language:'en',states:{d:v(2),i:v(0),e:v(.75)}};
+const find=compactCard.q;
+assert.equal(find('.mini').hidden,false);
+assert.equal(find('.live').hidden,true);
+assert.equal(find('.mini-values b').textContent,'2,75 kW');
+assert.equal(find('.mini-info b').textContent,'Acasă');
+assert.equal(find('.balance b').textContent,'750 W');
+assert.equal(find('ha-card')['data-flow'],'out');
+assert.equal(find('ha-card')['data-look'],'vantis');
+assert.equal(find('ha-card')['data-size'],'small');
+assert.equal(compactCard.getCardSize(),2);
+find('.mini').onclick();
+assert.equal(find('.live').hidden,false);
+find('.inv-open').onclick();find('.inv-back').onclick();
+assert.equal(find('.live').hidden,false);
+find('.live').onkeydown({key:'Escape',stopPropagation(){}});
+assert.equal(find('.mini').hidden,false);
+compactCard.hass={states:{d:v(0),i:v(1.2),e:v(0)}};
+assert.equal(find('ha-card')['data-flow'],'in');
+assert.equal(find('ha-card')['data-sun'],'off');
+assert.equal(find('.mini-load').textContent,'Consum 1,2 kW');
+editor.setConfig({...calc,inverter:{status:'s'}});
+editor.styleForm['value-changed']({detail:{value:{appearance:'classic',compact:true,language:'en'}}});
+assert.equal(editor.event.detail.config.inverter.status,'s');
+assert.equal(editor.event.detail.config.solar_to_load,calc.solar_to_load);
+assert.equal(editor.event.detail.config.compact,true);
+console.log('Compact view, navigation, appearance, net grid power and language overrides OK');

@@ -4,7 +4,21 @@ A Home Assistant dashboard card for live solar production, household demand and 
 
 The illustrated house shows live paths between the rooftop panels, inverter, grid and household. The optional battery changes direction when it discharges. Inactive paths stop moving. The illustration is embedded in the card and loads locally.
 
-![Vantis Solar Flow Card in Noctis, live and history views with simulated readings](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
+![Vantis compact and expanded views with Noctis history, illustrative readings](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
+
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.6.0](https://github.com/andreidima11/flux-solar/releases/tag/v1.6.0)**
+
+## Compact dashboard
+
+Under **Appearance**, enable **Compact view**. Tap the small house or anywhere on the card to expand it. The up arrow or Escape returns to the summary. In the full view, tap the inverter for diagnostics or History for daily energy totals. The preview above uses sample data.
+
+To update an existing dashboard, keep your sensor IDs and add these lines to the card:
+
+```yaml
+appearance: vantis
+compact: true
+size: medium
+```
 
 ## Inverter / Invertor
 
@@ -47,9 +61,17 @@ In HACS, open the three-dot menu and select **Custom repositories**. Add this re
 
 ## Appearance / Aspect
 
-Choose **Theme** in the visual editor. The default `appearance: auto` follows the Home Assistant light/dark setting and recognizes Noctis by name. Use `appearance: noctis` to force the Noctis palette, including when a dashboard overrides the profile theme. Other options are `light` and `dark`. The outer corners follow the native Home Assistant card style.
+New cards from the picker use **Vantis** with green production and a net grid reading. Existing cards without a theme keep automatic theme selection. Card corners still follow Home Assistant.
 
-În editor alege **Temă**. Poți selecta Automat, Luminoasă, Întunecată sau Noctis. Pentru Noctis poți adăuga `appearance: noctis` la configurația existentă. Colțurile exterioare urmează tema Home Assistant.
+| Option | Values |
+| --- | --- |
+| `appearance` | `vantis`, `classic` (Home Assistant colors), `noctis`, `auto`, `light`, `dark` |
+| `size` | `small`, `medium` (default), `large` |
+| `compact` | `false` by default. Allow automatic dashboard height for expansion. |
+| `name` | Optional compact heading |
+| `language` | `auto` follows Home Assistant, with English fallback. Use `ro` or `en` to override. |
+
+Choose **Entities** to configure live power, **Appearance** for presentation or **Inverter** for diagnostics. Power is in W or kW. Net import is grid import minus grid export. A negative result is shown as net export. Missing readings are never counted as zero.
 
 ## Configuration
 

@@ -1,4 +1,4 @@
-// Vantis Solar Flow Card 1.5.1 • Lovelace • fără dependențe
+// Vantis Solar Flow Card 1.6.0 • Lovelace • fără dependențe
 (() => {
 const icons = {
  solar:'M8 7a4 4 0 0 1 8 0M12 1v1M4 4l1 1m14 0 1-1M4 10h16l2 10H2zM9 10 8 20m7-10 1 10M3 15h18',
@@ -93,6 +93,65 @@ ha-card[data-look="noctis"]{
 .night .wire>path[stroke]{stroke:var(--edge)}
 .night .wire>path[fill]{fill:#ffd58b}
 `;
+const vantisCSS=`ha-card[data-classic=true][data-look]{
+ background:var(--ha-card-background,var(--card-background-color,var(--sky,#fff)));
+ color:var(--primary-text-color,var(--ink,#182d42));
+ --panel:var(--secondary-background-color,#26364a);--muted:var(--secondary-text-color,#9baabb);
+ --accent:var(--primary-color,#489af6)
+}
+[data-classic=true].day .scene:before{opacity:.94}
+[data-classic=true].day button:not(.inv-open,.fold,.mini){background:var(--secondary-background-color,#edf4fa);box-shadow:none;border-color:var(--divider-color,#8593a044)}
+ha-card{font-variant-numeric:tabular-nums;font-family:var(--primary-font-family,system-ui,sans-serif)}
+ha-card[data-look=vantis]{
+ --sky:#0c1421;--panel:#182638;--ink:#eef5ff;--muted:#a4b7ce;--accent:#8dbfff;
+ --ring:#84e5bb;--wall:#20344c;--roof:#324e70;--edge:#6483a5;--pv:#132941;
+ background:var(--vantis-background,linear-gradient(155deg,#162233,#0a111c 75%));
+ border-color:#ffffff19;box-shadow:0 6px 22px #0002
+}
+[data-look=vantis] main{padding-top:17cqw;background:radial-gradient(ellipse at 50% 50%,#2277c738,transparent 70%)}
+[data-look=vantis] .solar{left:4cqw;top:4cqw;width:auto;height:auto;align-items:flex-start;gap:1cqw;padding:0;background:none;border:0;box-shadow:none}
+[data-look=vantis] .solar label{order:-1;font-weight:550}
+[data-look=vantis] .solar .row{display:none}
+[data-look=vantis] .solar strong{font-size:8.5cqw;letter-spacing:-.35cqw}
+[data-look=vantis] .solar :is(strong,small,label){color:#84e5bb}
+[data-look=vantis] .stats button{height:23cqw}
+[data-look=vantis] .stats strong{font-size:5cqw;letter-spacing:-.13cqw}
+[data-look=vantis] .stats label{font-weight:500}
+.balance{display:none}
+[data-look=vantis] .balance{display:grid;position:absolute;right:4cqw;top:4cqw;text-align:right;gap:1cqw;color:var(--muted);max-width:48%}
+.balance b{font-size:5.5cqw;font-weight:560}
+[data-flow=out] :is(.balance,.mini-status){color:var(--ring,#147858)}
+[data-flow=in] :is(.balance,.mini-status){color:var(--accent,#175a97)}
+[data-look=vantis] .scene:after{content:'';position:absolute;top:9%;left:28%;width:6cqw;height:6cqw;border-radius:50%;background:#ffda8b;box-shadow:0 0 0 1.5cqw #ffd48013,0 0 0 3cqw #ffd48009,0 0 9cqw #ffb54988}
+[data-look=vantis]:not([data-sun=on]) .scene:after{display:none}
+[data-look=vantis] .hist-toggle{background:transparent;color:var(--accent);box-shadow:none}
+ha-card button.fold{margin:0 auto 2cqw;width:93%;height:auto;min-height:32px;align-items:center;justify-content:center;padding:0;background:transparent;box-shadow:none;border:0;color:var(--accent,#175a97)}
+.fold svg{transform:rotate(180deg)}
+ha-card button.mini{width:100%;height:auto;display:grid;grid-template-columns:24% 1fr auto;align-items:center;gap:3%;padding:clamp(10px,4cqw,18px);background:radial-gradient(ellipse 42% 140% at 11% 60%,#2277c738,transparent 82%);border:0;box-shadow:none;border-radius:0}
+.mini:focus-visible{outline-offset:-3px}
+.mini-house{width:100%;fill:none;stroke:var(--accent,#29628e);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mini-house .trace{stroke:var(--ring,#147858);stroke-width:3;opacity:.25}
+[data-sun=on] .trace{opacity:1;stroke-dasharray:6 5;animation:trace 1.4s linear infinite}
+@keyframes trace{to{stroke-dashoffset:-22}}
+@media(prefers-reduced-motion:reduce){.mini-house .trace{animation:none}}
+.mini-info,.mini-values{display:grid;gap:1.2cqw;min-width:0}
+.mini-info b{font-size:clamp(13px,4.1cqw,18px);letter-spacing:-.025em;font-weight:620}
+.mini-values{text-align:right}
+.mini-values b{font-size:clamp(16px,5.1cqw,23px);color:var(--ring,#147858)}
+.mini-status,.mini-load{font-size:clamp(11px,3.2cqw,14px);color:var(--muted,#455767);overflow-wrap:anywhere}
+.mini-load{white-space:nowrap}
+ha-card[data-size=small] main{margin:0 8%;padding-top:28cqw}
+[data-size=small]:not([data-look=vantis]) .solar{width:36cqw;left:calc(50% - 18cqw)}
+.mini-info b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container(max-width:330px){ha-card button.mini{grid-template-columns:19% minmax(0,1fr) auto;gap:2%;padding:10px}.mini-load{font-size:10px}}
+ha-card[data-size=small][data-look=vantis] main{padding-top:18cqw}
+[data-size=small] .scene button.inv-open:before{width:6.4cqw;height:6.18cqw}
+[data-size=small] .stats button{height:20cqw;gap:0;padding:2cqw}
+[data-size=large] .stats button{height:28cqw}
+[data-size=large] .stats label{font-size:3.55cqw}
+[data-size=large] .stats strong{font-size:5.6cqw}
+[data-size=large] .stats i svg{width:6.5cqw;height:6.5cqw}
+`;
 const nightHouse=`<svg class="night-house" viewBox="0 0 1536 1024" aria-hidden="true">
  <g stroke="var(--edge)" stroke-width="4" stroke-linejoin="round">
   <path fill="var(--wall)" d="M116 516H905L1167 191L1414 510V884H116Z"/>
@@ -113,11 +172,16 @@ const nightHouse=`<svg class="night-house" viewBox="0 0 1536 1024" aria-hidden="
  <path fill="#ffe2ae" style="filter:drop-shadow(0 10px 24px #ffc060)" d="M1108 681a51 51 0 0 1 102 0Z"/>
 </svg>
 `;
-const looks=['auto','light','dark','noctis'];
+const ui={
+ ro:{tab:'Aspect',language:'Limbă',size:'Dimensiune',small:'Mică',medium:'Medie',large:'Mare',compact:'Vedere compactă',expand:'Extinde',fold:'Restrânge',classic:'Clasic',name:'Titlu în modul compact',defaultName:'Energie solară'},
+ en:{tab:'Appearance',language:'Language',size:'Size',small:'Small',medium:'Medium',large:'Large',compact:'Compact view',expand:'Expand',fold:'Collapse',classic:'Classic',name:'Compact title',defaultName:'Solar power'}
+};
+const looks=['vantis','classic','auto','light','dark','noctis'];
 function getLook(c,h){
  const selection=c.appearance??c.theme;
- if(looks.includes(selection)&&selection!=='auto')return selection;
+ if(looks.includes(selection)&&selection!=='auto'&&selection!=='classic')return selection;
  const themes=h.themes||{};
+ if(selection==='classic')return themes.darkMode?'dark':'light';
  const name=h.selectedTheme?.theme||h.selectedTheme?.name||(themes.darkMode&&themes.default_dark_theme)||themes.default_theme;
  if(/noctis/i.test(String(name)))return 'noctis';
  return themes.darkMode?'dark':'light';
@@ -135,7 +199,7 @@ const pathClass=k=>k==='grid_import'?'blue':k==='load'||k==='extra'?'amber':'gre
 const wire=k=>`<g class="${pathClass(k)}"><path d="${paths[k]}"/><path d="${paths[k]}" visibility="hidden"/></g>`;
 const pack=`<rect x="176" y="602" width="148" height="270" rx="24" fill="#fafbfd" stroke="#d7dbe0" stroke-width="4" style="filter:drop-shadow(0px 8px 9px #25344d25)"/><rect x="220" y="638" width="60" height="17" rx="8" fill="#485464"/><path stroke="#d8dfe8" stroke-width="3" d="M183 733H318M183 807H318"/>`;
 const device=`<rect x="670" y="540" width="84" height="76" rx="18" fill="white" stroke="#e1e3e7" stroke-width="4"/><path d="M717 551L694 582H710L706 603L731 570H715Z" fill="#d08a31"/>`;
-const language=h=>/^ro([-_]|$)/i.test(h?.language||h?.locale?.language||'')?'ro':'en';
+const language=(h,c)=>['en','ro'].includes(c.language)?c.language:/^ro([-_]|$)/i.test(h?.language||h?.locale?.language||'')?'ro':'en';
 const strings={
  ro:{appearance:'Temă',auto:'Automat',light:'Luminoasă',dark:'Întunecată',noctis:'Noctis',mode:'Mod de calcul',direct:'Direct',calculated:'Calculat',solar_to_load:'Din panouri spre casă',calcHint:'Fără baterie. Alege puterea consumată direct din panouri, importul și exportul în W sau kW. Consumatorul suplimentar nu se adună la total.',conflict:'Verifică bateria',title:'Flux de energie',solar:'Producție',load:'Consum',grid_import:'Din rețea',grid_export:'Livrat în rețea',extra:'Consumator',battery:'Baterie',battery_soc:'Nivel baterie (%)',extra_name:'Nume consumator',extra_icon:'Pictogramă consumator',invert_battery:'Putere pozitivă la descărcare',optional:'Opțional',charge:'Încarcă',discharge:'Descarcă',idle:'Repaus',missing:'Fără date',setup:'Alege senzorii',imp:'↙ Import net',exp:'↗ Export net',balanced:'În echilibru',hint:'Alege senzori de putere în W sau kW. Pentru baterie, valorile pozitive indică încărcarea dacă nu inversezi semnul.'},
  en:{appearance:'Theme',auto:'Automatic',light:'Light',dark:'Dark',noctis:'Noctis',mode:'Power calculation',direct:'Direct',calculated:'Calculated',solar_to_load:'Solar to home',calcHint:'For systems without a battery. Select solar power used directly at home, grid import and export in W or kW. Appliance power is already included.',conflict:'Check battery',title:'Energy flow',solar:'Production',load:'Consumption',grid_import:'Grid import',grid_export:'Grid export',extra:'Appliance',battery:'Battery',battery_soc:'Battery level (%)',extra_name:'Appliance name',extra_icon:'Appliance icon',invert_battery:'Positive power means discharging',optional:'Optional',charge:'Charging',discharge:'Discharging',idle:'Idle',missing:'No data',setup:'Select sensors',imp:'↙ Net import',exp:'↗ Net export',balanced:'Balanced',hint:'Choose power sensors in W or kW. Positive battery values mean charging unless you reverse the sign.'}
@@ -194,17 +258,28 @@ const invEditorHTML=`<style>
  p{font-size:14px;line-height:1.45;color:var(--secondary-text-color)}
  </style><div class="tabs" role="tablist">
  <button type="button" id="general" role="tab" aria-controls="general-pane"></button>
+ <button type="button" id="style" role="tab" aria-controls="style-pane"></button>
  <button type="button" id="inv" role="tab" aria-controls="inv-pane"></button></div>
  <div id="general-pane" role="tabpanel" aria-labelledby="general"><p></p><ha-form></ha-form></div>
- <div id="inv-pane" role="tabpanel" aria-labelledby="inv" hidden><p></p><ha-form></ha-form></div>`;
+ <div id="style-pane" role="tabpanel" aria-labelledby="style" hidden><ha-form></ha-form></div>
+ <div id="inv-pane" role="tabpanel" aria-labelledby="inv" hidden><p></p><ha-form></ha-form></div>
+ <small>Vantis Solar Flow Card · v1.6.0</small>`;
 class FluxEditor extends HTMLElement {
  constructor(){
   super();this.attachShadow({mode:'open'});
   this.shadowRoot.innerHTML=invEditorHTML;
   const q=sel=>this.shadowRoot.querySelector(sel);
   this.invForm=q('#inv-pane ha-form');
+  const tabs=['general','style','inv'];
+  this.styleForm=q('#style-pane ha-form');
+  this.styleForm.addEventListener('value-changed',e=>{
+   const config={...this.config,...e.detail.value};
+   if(!config.name)delete config.name;
+   this.setConfig(config);
+   this.dispatchEvent(new CustomEvent('config-changed',{detail:{config},bubbles:true,composed:true}));
+  });
   const activate=(active,focus=false)=>{
-   for(const id of ['general','inv']){
+   for(const id of tabs){
     const b=q('#'+id),selected=id===active;
     b.setAttribute('aria-selected',String(selected));
     b.tabIndex=selected?0:-1;
@@ -212,13 +287,13 @@ class FluxEditor extends HTMLElement {
     if(focus&&selected)b.focus();
    }
   };
-  for(const id of ['general','inv']){
+  for(const id of tabs){
    const b=q('#'+id);
    b.onclick=()=>activate(id);
    b.onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
     e.preventDefault();
-    activate(e.key==='Home'?'general':e.key==='End'?'inv':id==='inv'?'general':'inv',true);
+    activate(e.key==='Home'?'general':e.key==='End'?'inv':tabs[(tabs.indexOf(id)+(e.key==='ArrowRight'?1:2))%3],true);
    };
   }
   activate('general');
@@ -249,12 +324,19 @@ class FluxEditor extends HTMLElement {
  set hass(h){this.h=h;this.render()}
  render(){
   if(!this.h||!this.config)return;
-  const lang=language(this.h),t=strings[lang],f=this.form;
+  const lang=language(this.h,this.config),t=strings[lang],f=this.form;
   f.hass=this.h;
   this.invForm.hass=this.h;
+  this.styleForm.hass=this.h;
   if(this.langKey!==lang){
+   const labels={...t,...ui[lang],vantis:'Vantis',ro:'Română',en:'English'};
+   this.shadowRoot.querySelector('#style').textContent=labels.tab;
+   this.styleForm.computeLabel=({name})=>labels[name];
+   const select=(name,opts)=>({name,selector:{select:{mode:'dropdown',options:opts.map(value=>({value,label:labels[value]}))}}});
+   this.styleForm.schema=[select('appearance',looks),select('size',['small','medium','large']),
+    select('language',['auto','ro','en']),{name:'compact',selector:{boolean:{}}},{name:'name',selector:{text:{}}}];
    const inv=invText[lang];
-   this.shadowRoot.querySelector('#general').textContent=inv.general;
+   this.shadowRoot.querySelector('#general').textContent=lang==='ro'?'Entități':'Entities';
    this.shadowRoot.querySelector('#inv').textContent=inv.title;
    this.shadowRoot.querySelector('#inv-pane p').textContent=inv.hint;
    this.invForm.computeLabel=({name})=>invLabel(inv,name,true);
@@ -269,7 +351,7 @@ class FluxEditor extends HTMLElement {
    f.computeLabel=({name})=>t[name]+(name==='mode'||required.includes(name)?'':' · '+t.optional);
    const fields=[...required,...(calc?[]:['battery','battery_soc','invert_battery']),'extra','extra_name','extra_icon'];
    f.schema=[
-    {name:'appearance',selector:{select:{mode:'dropdown',options:looks.map(value=>({value,label:t[value]}))}}},
+
     {name:'mode',required:true,selector:{select:{mode:'dropdown',options:['direct','calculated'].map(value=>({value,label:t[value]}))}}},
     ...fields.map(name=>({
      name,required:required.includes(name),selector:name==='invert_battery'?{boolean:{}}:name==='extra_name'?{text:{}}:name==='extra_icon'?{icon:{}}:{entity:{domain:'sensor'}}
@@ -280,7 +362,9 @@ class FluxEditor extends HTMLElement {
    this.formConfig=this.config;
    this.invForm.data={...this.config.inverter};
    const {inverter,...general}=this.config;
-   f.data={...general,mode,appearance:this.config.appearance??(looks.includes(this.config.theme)?this.config.theme:'auto')};
+   f.data={...general,mode};
+   this.styleForm.data={appearance:general.appearance??general.theme??'auto',size:general.size||'medium',
+    language:general.language||'auto',compact:!!general.compact,name:general.name||''};
   }
  }
 }
@@ -454,10 +538,13 @@ function historyHTML(t){
  </section>`;
 }
 class FluxSolar extends HTMLElement {
- static getStubConfig(){return {}}
+ static getStubConfig(){return {appearance:'vantis'}}
  static getConfigElement(){return document.createElement('flux-solar-editor')}
  constructor(){super();this.attachShadow({mode:'open'})}
- getCardSize(){return this.cfg?.battery||this.cfg?.extra?11:10}
+ getCardSize(){
+  if(this.cfg?.compact&&!this.expanded)return 2;
+  return (this.cfg?.battery||this.cfg?.extra?11:10)+(this.cfg?.size==='small'?-2:this.cfg?.size==='large'?1:0);
+ }
  setConfig(c){this.cfg=c;this.langKey=null;this.update()}
  set hass(h){this.h=h;this.update()}
  build(lang){
@@ -468,20 +555,55 @@ class FluxSolar extends HTMLElement {
   this.invKeys=invFields.filter(k=>typeof c.inverter?.[k]==='string'&&c.inverter[k].trim());
   this.keys=[...main,...['battery','extra'].filter(k=>c[k])];
   const tile=k=>`<button type="button" class="${k}"><span class="row"><i>${icon(k.startsWith('grid')?'grid':k)}</i><em></em></span><strong></strong><label></label></button>`;
-  this.shadowRoot.innerHTML=`<style>${css}${histCSS}${invCss}</style><ha-card><div class="live">
+  this.shadowRoot.innerHTML=`<style>${css}${histCSS}${invCss}${vantisCSS}</style><ha-card>
+   <button type="button" class="mini" aria-expanded="false">
+    <svg class="mini-house" viewBox="0 0 96 76" aria-hidden="true">
+     <circle cx="27" cy="14" r="7" fill="#ffda8b" stroke="none"/>
+     <path d="M7 39V68H89V39L69 16H17Z" fill="var(--wall,#f3f8ff)"/>
+     <path d="M3 39L15 16H69L49 39ZM49 39L69 16L93 39" fill="var(--roof,#c6dff3)"/>
+     <path d="M14 34L21 21H55L45 34ZM32 21L24 34M44 21L35 34" fill="var(--pv,#3c6597)"/>
+     <path d="M59 47H78V60H59Z" fill="#ffca82" stroke="none"/>
+     <path class="trace" d="M30 35V54H57"/>
+     <rect x="24" y="48" width="12" height="12" rx="3" fill="var(--panel,#fff)"/>
+    </svg>
+    <span class="mini-info"><b></b><span class="mini-status"></span></span>
+    <span class="mini-values"><b></b><span class="mini-load"></span></span>
+   </button><div class="live">
+   <button class="fold" type="button" aria-label="${ui[lang].fold}"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 7L10 13L16 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
    <main><div class="scene">${nightHouse}
     <svg class="wire" viewBox="0 0 1536 1024" aria-hidden="true">
      ${this.keys.map(wire).join('')}
      ${c.battery?pack:''}${c.extra?device:''}
     </svg>
     <button class="inv-open" type="button"></button>
-   </div>${tile('solar')}</main>
+   </div>${tile('solar')}<div class="balance"><span></span><b></b></div></main>
    <div class="stats">${['grid_import','grid_export','load'].map(tile).join('')}</div>
    <footer>${this.keys.slice(4).map(tile).join('')}</footer>${historyHTML(historyText[lang])}${invHTML(invText[lang],this.invKeys)}</ha-card>`;
   this.q=s=>this.shadowRoot.querySelector(s);
   this.currentLook=null;
   this.initHistory(lang);
   this.initInverter(lang);
+  const q=this.q,mini=q('.mini'),fold=q('.fold');
+  q('ha-card').setAttribute('data-classic',String((c.appearance??c.theme)==='classic'));
+  q('ha-card').setAttribute('data-size',c.size||'medium');
+  q('.mini-info b').textContent=c.name||ui[lang].defaultName;
+  mini.title=ui[lang].expand;
+  fold.hidden=!c.compact;
+  const expand=(open,focus=true)=>{
+   this.expanded=open;
+   mini.hidden=!c.compact||open;
+   q('.live').hidden=!mini.hidden||this.invOpen||!!this.historyDay;
+   if(focus){
+    (open?fold:mini).focus();
+    this.dispatchEvent(new Event('card-resize',{bubbles:true,composed:true}));
+   }
+  };
+  mini.onclick=()=>expand(true);
+  fold.onclick=()=>expand(false);
+  q('.live').onkeydown=e=>{
+   if(c.compact&&e.key==='Escape'){e.stopPropagation();expand(false)}
+  };
+  expand(!!c.compact&&!!(this.expanded||this.invOpen||this.historyDay),false);
   this.keys.forEach(k=>{
    const el=this.q('.'+k);
    el.querySelector('label').textContent=k==='extra'&&c.extra_name?c.extra_name:t[k];
@@ -566,6 +688,8 @@ class FluxSolar extends HTMLElement {
   const today=cal.day(Date.now());
   if(!day||day>today)day=today;
   const first=!this.historyDay;
+  this.expanded=!!this.cfg.compact;
+  q('.mini').hidden=true;
   this.historyDay=day;
   q('.live').hidden=true;q('.history').hidden=false;
   const input=q('.datebar input');
@@ -665,7 +789,7 @@ class FluxSolar extends HTMLElement {
  }
  update(){
   if(!this.cfg||!this.h)return;
-  const lang=language(this.h),t=strings[lang];
+  const lang=language(this.h,this.cfg),t=strings[lang];
   if(this.langKey!==lang)this.build(lang);
   const c=this.cfg,state=k=>this.h.states[c[k]];
   const look=getLook(c,this.h);
@@ -697,6 +821,16 @@ class FluxSolar extends HTMLElement {
   const soc=read('battery_soc'),a=Math.abs(val.grid_import),b=Math.abs(val.grid_export);
   const summary=conflict?t.conflict:inputs(c).some(k=>!c[k])?t.setup:main.some(k=>val[k]==null)?t.missing:a>b?t.imp:a<b?t.exp:t.balanced;
   this.q('main').setAttribute('aria-label',t.title+' · '+summary);
+  const power=n=>n==null?'—':this.fmt.format(Math.abs(n)*(n&&Math.abs(n)<1?1000:1))+(n&&Math.abs(n)<1?' W':' kW');
+  const net=val.grid_import==null||val.grid_export==null?null:a-b;
+  this.q('ha-card').setAttribute('data-flow',net>0?'in':net<0?'out':'idle');
+  this.q('ha-card').setAttribute('data-sun',Math.abs(val.solar)>0?'on':'off');
+  this.q('.balance span').textContent=summary;
+  this.q('.balance b').textContent=net==null?'':power(net);
+  this.q('.mini-status').textContent=summary;
+  this.q('.mini-values b').textContent=power(val.solar);
+  this.q('.mini').setAttribute('aria-label',[ui[lang].expand,t.solar+' '+power(val.solar),t.load+' '+power(val.load),summary].join(' · '));
+  this.q('.mini-load').textContent=t.load+' '+power(val.load);
   const wires=this.shadowRoot.querySelectorAll('.wire g');
   this.keys.forEach((k,i)=>{
    let v=val[k], status=['','↑','→','↓'][i]||'';
