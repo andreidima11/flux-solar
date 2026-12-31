@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="340" viewBox="0 0 480 340">
+<rect width="480" height="340" rx="30" fill="#efe6df"/>
+<g font-family="sans-serif" fill="#302926">
+<text x="24" y="40" font-size="24" font-weight="bold">Energy flow</text>
+<text x="358" y="38" font-size="16">Net export</text>
+<path d="M170 112H200Q230 112 230 142V240Q230 270 200 270H170M310 112H280Q250 112 250 142V240Q250 270 280 270H310" fill="none" stroke="#574d45" stroke-width="2"/>
+<rect x="215" y="166" width="50" height="50" rx="15" fill="#ff8520"/>
+<path d="M244 175L228 194H238L235 207L252 187H242Z" fill="white"/>
+<g transform="translate(20 62)"><rect width="144" height="100" rx="20" fill="#fffaf5"/><text x="14" y="36" font-size="16">Production</text><text x="14" y="74" font-size="24">5.82 kW</text></g>
+<g transform="translate(316 62)"><rect width="144" height="100" rx="20" fill="#fffaf5"/><text x="14" y="36" font-size="16">Grid import</text><text x="14" y="74" font-size="24">0 kW</text></g>
+<g transform="translate(20 220)"><rect width="144" height="100" rx="20" fill="#fffaf5"/><text x="14" y="36" font-size="16">Consumption</text><text x="14" y="74" font-size="24">2.72 kW</text></g>
+<g transform="translate(316 220)"><rect width="144" height="100" rx="20" fill="#fffaf5"/><text x="14" y="36" font-size="16">Grid export</text><text x="14" y="74" font-size="24">3.1 kW</text></g>
+</g></svg>
