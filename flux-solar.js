@@ -1,4 +1,4 @@
-// Flux solar 1.4.0 • Lovelace • fără dependențe
+// Flux solar 1.4.1 • Lovelace • fără dependențe
 (() => {
 const icons = {
  solar:'M8 7a4 4 0 0 1 8 0M12 1v1M4 4l1 1m14 0 1-1M4 10h16l2 10H2zM9 10 8 20m7-10 1 10M3 15h18',
@@ -189,8 +189,8 @@ class FluxEditor extends HTMLElement {
  }
 }
 const historyText={
- ro:{open:'Istoric',back:'Acum',date:'Alege data',today:'Azi',prev:'Ziua anterioară',next:'Ziua următoare',loading:'Se încarcă…',empty:'Nu sunt statistici pentru această zi.',error:'Nu am putut citi datele din Energie.',setup:'Configurează sursele în tabloul Energie.',retry:'Reîncarcă',devices:'Consumatori',charge:'Încărcare',discharge:'Descărcare',cost:'Cost import',income:'Venit export',fixed:'Cost fix',hint:'Selectează un total pentru graficul orar.',partial:'Date parțiale. Unele ore lipsesc.',delay:'Statisticile de azi pot avea întârziere.',hour:'Ora',energy:'Energie',gas:'Gaz',water:'Apă',heat:'Încălzire',expense:'Cost',other:'Alte resurse'},
- en:{open:'History',back:'Live',date:'Choose date',today:'Today',prev:'Previous day',next:'Next day',loading:'Loading…',empty:'No statistics for this day.',error:'Could not read the Energy dashboard.',setup:'Set up sources in the Energy dashboard.',retry:'Refresh',devices:'Devices',charge:'Charging',discharge:'Discharging',cost:'Import cost',income:'Export earnings',fixed:'Fixed cost',hint:'Select a total for its hourly chart.',partial:'Partial data. Some hours are missing.',delay:'Today’s statistics may be delayed.',hour:'Hour',energy:'Energy',gas:'Gas',water:'Water',heat:'Heating',expense:'Cost',other:'Other resources'}
+ ro:{open:'Istoric',back:'Acum',date:'Alege data',today:'Azi',prev:'Ziua anterioară',next:'Ziua următoare',loading:'Se încarcă…',empty:'Nu sunt statistici pentru această zi.',error:'Nu am putut citi datele din Energie.',setup:'Configurează sursele în tabloul Energie.',retry:'Reîncarcă',devices:'Consumatori',charge:'Încărcare',discharge:'Descărcare',cost:'Cost import',income:'Venit export',fixed:'Cost fix',hint:'Selectează un total pentru graficul orar.',partial:'Date parțiale. Unele ore lipsesc.',delay:'Statisticile de azi pot avea întârziere.',hour:'Ora',energy:'Energie',water:'Apă',heat:'Încălzire',expense:'Cost',other:'Alte resurse'},
+ en:{open:'History',back:'Live',date:'Choose date',today:'Today',prev:'Previous day',next:'Next day',loading:'Loading…',empty:'No statistics for this day.',error:'Could not read the Energy dashboard.',setup:'Set up sources in the Energy dashboard.',retry:'Refresh',devices:'Devices',charge:'Charging',discharge:'Discharging',cost:'Import cost',income:'Export earnings',fixed:'Fixed cost',hint:'Select a total for its hourly chart.',partial:'Partial data. Some hours are missing.',delay:'Today’s statistics may be delayed.',hour:'Hour',energy:'Energy',water:'Water',heat:'Heating',expense:'Cost',other:'Other resources'}
 };
 const HOUR=3600000;
 const shiftDate=(day,n)=>new Date(Date.parse(day+'T00:00:00Z')+n*24*HOUR).toISOString().slice(0,10);
@@ -210,7 +210,7 @@ function energyPlan(p,info={}){
  const ids={},devices=new Map(),other=new Map();
  function resourceItem(s,kind){
   const id=s.stat_energy_from||s.stat_consumption;
-  if(!id||!['water','gas','heat'].includes(kind))return;
+  if(!id||!['water','heat'].includes(kind))return;
   other.set(id,{kind,name:s.name});
   const cost=s.stat_cost||info.cost_sensors?.[id];
   if(cost)other.set(cost,{kind,name:s.name,cost:true});
@@ -222,7 +222,8 @@ function energyPlan(p,info={}){
   add('income',s.stat_compensation||info.cost_sensors?.[s.stat_energy_to]);
  }
  for(const s of p.sources?.length?p.sources:p.energy_sources||[]){
-  if((s.resource&&s.resource!=='electricity')||['water','gas','heat'].includes(s.type)){
+  if(s.resource==='gas'||s.type==='gas')continue;
+  if((s.resource&&s.resource!=='electricity')||['water','heat'].includes(s.type)){
    resourceItem(s,s.resource||s.type);continue;
   }
   switch(s.type){
@@ -240,6 +241,7 @@ function energyPlan(p,info={}){
   }
  }
  for(const d of p.devices?.length?p.devices:p.device_consumption||[]){
+  if(d.resource==='gas'||d.type==='gas')continue;
   if(d.resource&&d.resource!=='electricity')resourceItem(d,d.resource);
   if((!d.resource||d.resource==='electricity')&&d.stat_consumption)devices.set(d.stat_consumption,d.name);
  }
@@ -316,14 +318,43 @@ const histCSS=`
 .history-row span{color:var(--dim);font-size:3.45cqw;overflow-wrap:anywhere;max-width:100%;font-weight:450}
 .history-row b{font-size:4.6cqw;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}
 .history .history-row[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.history-body{position:relative;display:flow-root;min-height:103cqw}
+.history-body[aria-busy="true"] .history-content{visibility:hidden}
+.history-loader{display:none;pointer-events:none;position:absolute;inset:4cqw 0 0;overflow:hidden;--base:#7895b62b;--glint:#ffffff70}
+.night .history-loader{--base:#99bcdc22;--glint:#c2def52b}
+.history-body[aria-busy="true"] .history-loader{display:block}
+.history-loader::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 28%,var(--glint) 48%,transparent 68%);transform:translateX(-100%);animation:sweep 1.65s ease-in-out infinite}
+@keyframes sweep{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.history-loader::after{animation:none}}
+.skel-plot,.skel-cell{border-radius:4cqw;background:var(--base);padding:3cqw}
+.skel-plot{height:47cqw;display:flex;flex-direction:column;justify-content:space-between}
+.skel-plot::before,.skel-plot::after,.skel-cell::before,.skel-cell::after,.skel-note{content:'';display:block;background:var(--base);border-radius:2cqw;height:3.3cqw;width:49%}
+.skel-plot::after{width:100%;height:2.1cqw}
+.skel-bars{height:29cqw;display:flex;align-items:flex-end;gap:1cqw}
+.skel-bars span{flex:1;background:var(--base);border-radius:1cqw}
+.skel-note{width:70%;margin:3.4cqw 0}
+.skel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2cqw}
+.skel-cell{height:17cqw}
+.skel-cell::after{width:73%;height:4.6cqw;margin-top:2cqw}
+.history-note{min-height:9.2cqw}
+.history-message{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);text-align:center;padding:6cqw}
+.history-message:empty{display:none}
+.history-body[aria-busy="true"] .history-message{clip-path:inset(50%);height:1px;width:1px;overflow:hidden;padding:0}
 `;
 function historyHTML(t){
+ const heights=[12,10,9,11,14,20,43,58,51,35,28,40,54,60,44,37,42,58,83,98,79,51,31,20];
  return `<button class="hist-toggle" type="button"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></svg>${t.open}</button>
  </div><section class="history" hidden>
   <div class="history-top"><button class="hist-back">‹ ${t.back}</button><b>${t.open}</b><button class="refresh" aria-label="${t.retry}"><svg viewBox="0 0 24 24"><path d="M20 9a9 9 0 1 0 0 6M20 3v6h-6"/></svg></button></div>
   <div class="datebar"><button class="prev" aria-label="${t.prev}">‹</button><input type="date" aria-label="${t.date}"><button class="next" aria-label="${t.next}">›</button><button class="today">${t.today}</button></div>
-  <div class="chart" hidden><div class="chart-title"><b></b><span></span></div><div class="bars"></div><div class="ticks"></div></div>
-  <div class="history-note" role="status"></div><div class="hist-list"></div>
+  <div class="history-body" aria-busy="false">
+  <div class="history-loader" aria-hidden="true">
+   <div class="skel-plot"><div class="skel-bars">${heights.map(v=>`<span style="height:${v}%"></span>`).join('')}</div></div>
+   <div class="skel-note"></div><div class="skel-grid"></div>
+  </div>
+  <div class="history-message" role="status"></div>
+  <div class="history-content"><div class="chart" hidden><div class="chart-title"><b></b><span></span></div><div class="bars"></div><div class="ticks"></div></div>
+  <div class="history-note" role="status"></div><div class="hist-list"></div></div></div>
  </section>`;
 }
 class FluxSolar extends HTMLElement {
@@ -374,6 +405,7 @@ class FluxSolar extends HTMLElement {
   q('.hist-back').onclick=()=>{
    this.requestId++;
    this.historyDay=null;
+   q('.history-body').setAttribute('aria-busy','false');
    q('.history').hidden=true;
    q('.live').hidden=false;
    q('.hist-toggle').focus();
@@ -396,15 +428,23 @@ class FluxSolar extends HTMLElement {
   input.max=today;input.value=day;
   q('.next').disabled=day===today;
   if(first)q('.hist-back').focus();
-  q('.chart').hidden=true;
-  q('.hist-list').replaceChildren();
+  const body=q('.history-body'),content=q('.history-content'),message=q('.history-message');
   const note=q('.history-note');
-  note.textContent=t.loading;
+  // Keep the existing layout until the last outstanding date request finishes.
+  if(first)body.style.minHeight='';
+  const height=body.offsetHeight;
+  if(height)body.style.minHeight=height+'px';
+  const cells=2*Math.ceil(Math.max(103,body.offsetWidth?height/body.offsetWidth*93:103)/19);
+  q('.skel-grid').innerHTML='<div class="skel-cell"></div>'.repeat(cells);
+  body.setAttribute('aria-busy','true');
+  content.inert=true;
+  message.textContent=t.loading;
+  const empty=text=>{content.hidden=true;message.textContent=text};
   try{
    const [prefs,info]=await Promise.all([h.callWS({type:'energy/get_prefs'}),h.callWS({type:'energy/info'}).catch(()=>({}))]);
    if(token!==this.requestId)return;
    const plan=energyPlan(prefs,info);
-   if(!plan.all.length){note.textContent=t.setup;return}
+   if(!plan.all.length){empty(t.setup);return}
    const start=cal.midnight(day),end=cal.midnight(shiftDate(day,1));
    if(plan.other.size){
     const meta=await h.callWS({type:'recorder/get_statistics_metadata',statistic_ids:[...plan.other.keys()]}).catch(()=>[]);
@@ -417,7 +457,7 @@ class FluxSolar extends HTMLElement {
    if(token!==this.requestId)return;
    const {buckets,rows}=historyRows(plan,stats,h,t,start,end);
    const usable=rows.filter(r=>r.total!=null);
-   if(!usable.length){note.textContent=t.empty;return}
+   if(!usable.length){empty(t.empty);return}
    const format=(n,unit)=>n==null?'—':this.fmt.format(n)+' '+unit;
    const buttons=[];
    const select=row=>{
@@ -451,6 +491,7 @@ class FluxSolar extends HTMLElement {
    };
    let devices=false,other=false;
    const list=q('.hist-list');
+   list.replaceChildren();
    for(const r of rows){
     if(r.other&&!other){
      const heading=document.createElement('div');heading.className='device-title';
@@ -466,8 +507,16 @@ class FluxSolar extends HTMLElement {
     b.append(label,value);b.onclick=()=>select(r);list.append(b);buttons.push([b,r.key]);
    }
    select(usable.find(r=>r.key===this.chartKey)||usable.find(r=>r.key==='load')||usable[0]);
+   content.hidden=false;
+   message.textContent='';
+   body.style.minHeight='';
   }catch(e){
-   if(token===this.requestId)note.textContent=e?.code==='not_found'?t.setup:t.error;
+   if(token===this.requestId)empty(e?.code==='not_found'?t.setup:t.error);
+  }finally{
+   if(token===this.requestId){
+    content.inert=false;
+    body.setAttribute('aria-busy','false');
+   }
   }
  }
  update(){
