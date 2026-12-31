@@ -1,4 +1,4 @@
-// Flux solar 1.5.0 • Lovelace • fără dependențe
+// Vantis Solar Flow Card 1.5.1 • Lovelace • fără dependențe
 (() => {
 const icons = {
  solar:'M8 7a4 4 0 0 1 8 0M12 1v1M4 4l1 1m14 0 1-1M4 10h16l2 10H2zM9 10 8 20m7-10 1 10M3 15h18',
@@ -34,7 +34,7 @@ main{position:relative;padding-top:31cqw}
 .solar em{display:none}
 .solar strong{font-size:7.6cqw;letter-spacing:-.45cqw;font-weight:530;line-height:1.05}
 .solar strong small{font-size:3.45cqw}
-.solar label,.solar i,.grid_export i,.grid_export em{color:#147858}
+.solar strong,.solar strong small,.solar label,.solar i,.grid_export i,.grid_export em{color:#147858}
 .solar label{font-size:3.5cqw;font-weight:500}
 .load i,.load em{color:#b36519}
 .wire{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;pointer-events:none}
@@ -68,7 +68,7 @@ ha-card[data-look="dark"]{
 }
 ha-card[data-look="noctis"]{
  --sky:#2b374e;--panel:#242e42;--ink:#fff;--muted:#bac0c6;--accent:#85c6ff;
- --ring:#1a89f5;--wall:#354660;--roof:#405573;--edge:#7187a6;--pv:#233759;
+ --ring:#52dfb0;--wall:#354660;--roof:#405573;--edge:#7187a6;--pv:#233759;
 }
 [data-look]:not([data-look="light"]){
  background:radial-gradient(ellipse at 50% 20%,#5495ff19,transparent 52%),var(--sky);
@@ -80,7 +80,8 @@ ha-card[data-look="noctis"]{
 .night button:hover{border-color:var(--accent)}
 .night button:focus-visible{outline-color:var(--accent)}
 .night label,.night strong small{color:var(--muted)}
-.night i,.night em,.night .solar label,.night .solar i{color:var(--accent)}
+.night i,.night em{color:var(--accent)}
+.night .solar :is(strong,small,label,i){color:#71e6bd}
 .night .grid_export i,.night .grid_export em,.night footer em{color:#71e6bd}
 .night .load i,.night .load em{color:#ffca82}
 .night footer i{background:#ffffff0d}
@@ -159,9 +160,8 @@ function invLabel(t,key,full=false){
  return full?t[invGroups.find(([,keys])=>keys.includes(key))[0]]+' · '+phase:phase;
 }
 const invCss=`
-.scene button.inv-open{position:absolute;left:33.98%;top:66.55%;transform:translate(-50%,-50%);width:max(44px,13cqw);height:max(44px,13cqw);padding:0;border:0;background:transparent;box-shadow:none;display:grid;place-items:center;touch-action:manipulation}
-.inv-open::before{content:'';width:7.8cqw;height:7.5cqw;border:1px solid #3884dc8c;border-radius:1.9cqw;box-shadow:0 0 0 .75cqw #3788ec1a}
-.inv-open:hover::before,.inv-open:focus-visible::before{border-color:var(--accent,#145cb8);box-shadow:0 0 0 1cqw #3788ec40}
+.scene button.inv-open{position:absolute;left:33.9518%;top:66.5527%;transform:translate(-50%,-50%);width:max(44px,13cqw);height:max(44px,13cqw);padding:0;border:0;background:transparent;box-shadow:none;display:grid;place-items:center;touch-action:manipulation}
+.inv-open:focus-visible::before,.inv-open:active::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:7.6172cqw;height:7.3568cqw;border-radius:1.69cqw;box-shadow:0 0 0 .45cqw var(--accent,#145cb8);pointer-events:none}
 .inverter{padding:4cqw 3.5cqw;min-height:84cqw;--dim:#485e73}
 .night .inverter{--dim:var(--muted)}
 .inv-top{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;margin-bottom:4cqw}
@@ -723,6 +723,6 @@ class FluxSolar extends HTMLElement {
 if(!customElements.get('flux-solar')){
  customElements.define('flux-solar-editor',FluxEditor);
  customElements.define('flux-solar',FluxSolar);
- (window.customCards ||= []).push({type:'flux-solar',name:'Flux Solar',preview:true});
+ (window.customCards ||= []).push({type:'flux-solar',name:'Vantis Solar Flow Card',preview:true});
 }
 })();

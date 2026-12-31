@@ -1,10 +1,10 @@
-# Flux Solar
+# Vantis Solar Flow Card
 
 A Home Assistant dashboard card for live solar production, household demand and two-way grid power. Add a battery and one separately measured appliance if needed.
 
 The illustrated house shows live paths between the rooftop panels, inverter, grid and household. The optional battery changes direction when it discharges. Inactive paths stop moving. The illustration is embedded in the card and loads locally.
 
-![Flux Solar in Noctis, live and history views with simulated readings](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
+![Vantis Solar Flow Card in Noctis, live and history views with simulated readings](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
 
 ## Inverter / Invertor
 
@@ -43,7 +43,7 @@ Missing readings are shown as dashes or gaps. Incomplete totals include only rec
 
 ## Install with HACS
 
-In HACS, open the three-dot menu and select **Custom repositories**. Add this repository's GitHub URL as **Dashboard**. Find **Flux Solar**, download it and refresh Home Assistant. Remove any older manual resource for the same card to avoid loading two copies.
+In HACS, open the three-dot menu and select **Custom repositories**. Add this repository's GitHub URL as **Dashboard**. Find **Vantis Solar Flow Card**, download it and refresh Home Assistant. Remove any older manual resource for the same card to avoid loading two copies.
 
 ## Appearance / Aspect
 
@@ -53,7 +53,7 @@ Choose **Theme** in the visual editor. The default `appearance: auto` follows th
 
 ## Configuration
 
-Add **Flux Solar** to a dashboard. The visual editor starts with no sensors selected. To start from a manual card, enter the following and switch to the visual editor.
+Add **Vantis Solar Flow Card** to a dashboard. The visual editor starts with no sensors selected. To start from a manual card, enter the following and switch to the visual editor.
 
 ```yaml
 type: custom:flux-solar
@@ -93,7 +93,7 @@ Use separate import and export sensors. The card displays their magnitudes. Only
 
 ## Configurare în română
 
-În HACS, adaugă adresa proiectului la **Custom repositories**, categoria **Dashboard**. Descarcă **Flux Solar** și reîncarcă pagina. În editorul vizual alege senzorii pentru producția totală, consumul total, import și export. Folosește senzori de putere în W sau kW. Bateria și consumatorul suplimentar sunt opționale. Activează inversarea semnului dacă bateria raportează valori pozitive la descărcare.
+În HACS, adaugă adresa proiectului la **Custom repositories**, categoria **Dashboard**. Descarcă **Vantis Solar Flow Card** și reîncarcă pagina. În editorul vizual alege senzorii pentru producția totală, consumul total, import și export. Folosește senzori de putere în W sau kW. Bateria și consumatorul suplimentar sunt opționale. Activează inversarea semnului dacă bateria raportează valori pozitive la descărcare.
 
 The card and editor follow the Home Assistant interface language. Romanian is used for Romanian profiles and English for all others. Custom appliance names are displayed as entered.
 
