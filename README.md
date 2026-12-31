@@ -4,7 +4,17 @@ A Home Assistant dashboard card for live solar production, household demand and 
 
 The illustrated house shows live paths between the rooftop panels, inverter, grid and household. The optional battery changes direction when it discharges. Inactive paths stop moving. The illustration is embedded in the card and loads locally.
 
-![Power flow schematic, simulated values](flow.svg)
+![Flux Solar in Noctis, live and history views with simulated readings](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
+
+## History / Istoric
+
+Tap **History** to open today in Home Assistant’s time zone. Choose a date, step through days with the arrows or tap **Today**. Select a daily total to chart it, then tap a bar for the hourly reading. Refresh updates the selected day. **Live** returns to the house.
+
+The card reads the Energy dashboard configuration and Recorder hourly statistics on demand. No additional YAML is needed. It shows electricity production, consumption, imports, exports, battery charge and discharge, configured costs, earnings and devices where recorded. Other configured meters such as water, gas and heat are listed separately. Consumption comes from the home meter when available. Otherwise it is estimated from solar + imports + discharge − exports − charging. Devices are never added twice.
+
+**Istoric** se deschide pe ziua de azi. Alege data, apoi apasă un total și o bară pentru a vedea valoarea pe oră. Apasă **Acum** pentru a reveni la casă. Cardul citește statisticile din tabloul Energie. Datele zilei curente pot întârzia. Un consumator apare aici dacă are statistici în Energie. Senzorii instantanei în W sau kW nu generează automat istoric în kWh.
+
+Missing readings are shown as dashes or gaps. Incomplete totals include only recorded hours. The dashboard can report new readings with a delay. Costs use configured statistics, not an estimate from the current tariff.
 
 ## Install with HACS
 

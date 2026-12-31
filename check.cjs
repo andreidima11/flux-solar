@@ -96,3 +96,45 @@ for(const appearance of ['light','dark','noctis']){
 }
 assert.equal(editor.form.schema.find(f=>f.name==='appearance').selector.select.options.length,4);
 console.log('Themes, live switching, header removal and native corners OK');
+Object.assign(Element.prototype,{
+ focus(){},getAttribute(k){return this[k]},
+ replaceChildren(...nodes){this.children=nodes},
+ append(...nodes){(this.children??=[]).push(...nodes);this.unit=nodes[0].textContent}
+});
+async function historyTest(){
+ const prefs={energy_sources:[{type:'solar',stat_energy_from:'sun'},{type:'grid',flow_from:[{stat_energy_from:'buy'}],flow_to:[{stat_energy_to:'sell'}]},{type:'battery',stat_energy_to:'in',stat_energy_from:'out'}],device_consumption:[{stat_consumption:'garage',name:'Magazie'}]};
+ const values={sun:5,buy:2,sell:1,in:1,out:.5,garage:.3,cash:1.55,tap:.12};
+ const hc=new C();hc.setConfig(calc);
+ let seen;
+ const fake={language:'ro',config:{time_zone:'Europe/Bucharest',currency:'RON'},states,callWS:async req=>{
+  if(req.type==='energy/get_prefs')return prefs;
+  if(req.type==='energy/info')return {cost_sensors:{buy:'cash'}};
+  if(req.type==='recorder/get_statistics_metadata')return [{statistic_id:'tap',statistics_unit_of_measurement:'m³'}];
+  assert.equal(req.type,'recorder/statistics_during_period');seen=req;
+  return Object.fromEntries(req.statistic_ids.map(k=>[k,[{start:Date.parse(req.start_time),change:values[k]}]]));
+ }};
+ hc.hass=fake;
+ await hc.q('.hist-toggle').onclick();
+ assert.equal(hc.historyDay,hc.cal.day(Date.now()));assert(hc.q('.next').disabled);
+ const total=()=>hc.q('.chart-title span').textContent;
+ assert.equal(total(),'5,5 kWh');
+ const getRows=()=>hc.q('.hist-list').children.filter(e=>e.className==='history-row');
+ assert.equal(getRows().at(-1).children[0].textContent,'Magazie');
+ assert.equal(getRows().at(-2).children[1].textContent,'1,55 RON');
+ const bars=()=>hc.q('.bars').children;
+ await hc.showDay('2025-03-30');assert.equal(bars().length,23);
+ assert.equal(seen.start_time,'2025-03-29T22:00:00.000Z');
+ await hc.showDay('2025-10-26');assert.equal(bars().length,25);
+ prefs.sources=[{type:'meter',resource:'electricity',stat_energy_from:'buy',stat_energy_to:'sell'},{type:'production',resource:'electricity',stat_energy_from:'sun'},{type:'storage',resource:'electricity',stat_energy_from_solar:'in',stat_energy_to_home:'out'},{type:'meter',resource:'water',stat_energy_from:'tap'}];
+ await hc.showDay('2025-02-01');assert.equal(bars().length,24);assert.equal(total(),'5,5 kWh');assert(seen.statistic_ids.includes('tap'));
+ assert.equal(getRows().at(-1).children[1].textContent,'0,12 m³');
+ prefs.sources.push({type:'home',stat_energy_to:'home'});values.home=9;
+ await hc.showDay('2025-02-02');assert.equal(total(),'9 kWh');
+ getRows()[0].onclick();assert.equal(total(),'5 kWh');
+ bars()[0].onclick();assert.equal(hc.q('.chart-title b').textContent,'00:00');
+ hc.q('.hist-back').onclick();assert.equal(hc.q('.live').hidden,false);
+ fake.callWS=async()=>({});await hc.showDay('2025-02-02');assert.match(hc.q('.history-note').textContent,/Configurează/);
+ fake.callWS=async()=>{throw Error()};await hc.showDay('2025-02-02');assert.match(hc.q('.history-note').textContent,/Nu am/);
+ console.log('History: modern and legacy preferences, battery balance, billing, hourly selection, date boundaries and errors OK');
+}
+historyTest().catch(e=>{console.error(e);process.exitCode=1});
