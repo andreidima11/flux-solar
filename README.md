@@ -6,7 +6,7 @@ The illustrated house shows live paths between the rooftop panels, inverter, gri
 
 ![Illustrated daytime solar export and night-time grid import in rain, using sample data](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
 
-**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.9.1](https://github.com/andreidima11/flux-solar/releases/tag/v1.9.1)**
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.9.2](https://github.com/andreidima11/flux-solar/releases/tag/v1.9.2)**
 
 ## Animated weather and sun
 

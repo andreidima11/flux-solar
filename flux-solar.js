@@ -1,4 +1,4 @@
-// Vantis Solar Flow Card 1.9.1 • Lovelace • fără dependențe
+// Vantis Solar Flow Card 1.9.2 • Lovelace • fără dependențe
 (() => {
 const icons = {
  solar:'M8 7a4 4 0 0 1 8 0M12 1v1M4 4l1 1m14 0 1-1M4 10h16l2 10H2zM9 10 8 20m7-10 1 10M3 15h18',
@@ -258,6 +258,17 @@ function skyArt(condition,night,showSun,id='sky'){
   <g class="sun-rays" fill="#ffe6aa">${repeat(15,i=>`<path opacity="${.024+.015*(i%4)}" transform="rotate(${i*360/15})" d="M-1.6 -11L0 -${29+(i*31)%39}L1.6 -11Z"/>`)}</g>
   <circle class="sun-core" fill="url(#${id}-disc)" r="13.2"/>
  </g>`;
+ // Fade the moving weather before the compact readings. Keep the sun and moon outside the mask.
+ const fadeEdge=id==='mini-sky'&&(cloudy||wind||condition==='fog');
+ if(fadeEdge)svg+=`<defs>
+  <linearGradient id="${id}-edge" gradientUnits="userSpaceOnUse" x1="268" x2="384" y1="0" y2="0">
+   <stop stop-color="white"/><stop offset=".25" stop-color="white" stop-opacity=".85"/>
+   <stop offset=".75" stop-color="white" stop-opacity=".15"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="${id}-weather" maskUnits="userSpaceOnUse" x="-1200" y="0" width="1600" height="117">
+   <rect x="-1200" width="1600" height="117" fill="url(#${id}-edge)"/>
+  </mask>
+ </defs><g mask="url(#${id}-weather)">`;
  if(cloudy){
   // Repeat a 560-unit strip so clouds enter and leave at the edges without a jump.
   const bank=(name,items,opacity)=>{
@@ -291,6 +302,7 @@ function skyArt(condition,night,showSun,id='sky'){
  if(wind||condition==='fog')svg+=`<g fill="none" stroke="#bfd8ef" stroke-width="${wind?1.7:14}" stroke-linecap="round">
   ${repeat(wind?3:6,i=>`<path class="${wind?'breeze':'fog'}" style="animation-delay:-${i*.8}s" d="M${35+i*109%235} ${wind?60+i*12:24+i*12}h${wind?86:112}${wind?'a7 7 0 1 0-7-7':''}"/>`)}
  </g>`;
+ if(fadeEdge)svg+='</g>';
  return svg;
 }
 const skyCSS=`
@@ -563,7 +575,7 @@ const invEditorHTML=`<style>
  <div id="general-pane" role="tabpanel" aria-labelledby="general"><p></p><ha-form></ha-form></div>
  <div id="style-pane" role="tabpanel" aria-labelledby="style" hidden><ha-form></ha-form></div>
  <div id="inv-pane" role="tabpanel" aria-labelledby="inv" hidden><p></p><ha-form></ha-form></div>
- <small>Vantis Solar Flow Card · v1.9.1</small>`;
+ <small>Vantis Solar Flow Card · v1.9.2</small>`;
 class FluxEditor extends HTMLElement {
  constructor(){
   super();this.attachShadow({mode:'open'});
