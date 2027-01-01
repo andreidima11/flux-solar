@@ -149,8 +149,7 @@
  <rect x="463" y="625" width="117" height="110" rx="23" fill="url(#l-vsm-inv)" stroke="#f4fbff" stroke-width="3"/>
  <rect x="496" y="662" width="51" height="18" rx="9" fill="#253544"/>
  <circle cx="534" cy="671" r="5" fill="#58edb0"/>
-<path stroke="#22cb8a" stroke-width="18" d="M522 476V624"/><path class="mini-pulse" d="M522 476V624"/>
- <path stroke="#ffb352" stroke-width="18" d="M580 678H997"/><path class="mini-pulse" d="M580 678H997"/></g>
+<path stroke="#22cb8a" stroke-width="18" d="M522 476V624"/><path class="mini-pulse" d="M522 476V624"/><path stroke="#ffb352" stroke-width="18" d="M580 678H997"/><path class="mini-pulse" d="M580 678H997"/><path stroke="#7796ae80" stroke-width="18" d="M397 1024V843Q397 818 422 818H477Q502 818 502 793V739"/><path opacity="0" d="M397 1024V843Q397 818 422 818H477Q502 818 502 793V739"/><path stroke="#22cb8a" stroke-width="18" d="M544 739V815Q544 841 570 841H846Q876 841 876 871V899Q876 931 908 931H1107Q1139 931 1139 963V1024"/><path class="mini-pulse" d="M544 739V815Q544 841 570 841H846Q876 841 876 871V899Q876 931 908 931H1107Q1139 931 1139 963V1024"/></g>
  <g transform="translate(148 0)" text-anchor="start"><text y="28.000000000000004" font-size="13.4" font-weight="500" fill="#415b72">Producție</text><text y="54.88" font-size="22" fill="#087455" letter-spacing="-.7" font-weight="600">5,82<tspan dx="4" font-size="12.8" letter-spacing="0" font-weight="400">kW</tspan></text></g>
  <g transform="translate(384 0)" text-anchor="end"><text y="28.000000000000004" font-size="13.4" font-weight="500" fill="#415b72">Consum</text><text y="54.88" font-size="22" fill="#182d42" letter-spacing="-.7" font-weight="600">2,72<tspan dx="4" font-size="12.8" letter-spacing="0" font-weight="400">kW</tspan></text></g>
  <path stroke="#415b72" opacity=".28" d="M148 68.88000000000001H384"/>

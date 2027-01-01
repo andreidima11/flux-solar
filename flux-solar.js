@@ -1,4 +1,4 @@
-// Vantis Solar Flow Card 1.9.3 • Lovelace • fără dependențe
+// Vantis Solar Flow Card 1.9.4 • Lovelace • fără dependențe
 (() => {
 const icons = {
  solar:'M8 7a4 4 0 0 1 8 0M12 1v1M4 4l1 1m14 0 1-1M4 10h16l2 10H2zM9 10 8 20m7-10 1 10M3 15h18',
@@ -123,6 +123,9 @@ ha-card[data-classic=true] button.mini{--base:var(--card-background-color,transp
 [data-sun=on] .mini-pv{stroke:#22cb8a}
 [data-demand=on] .mini-use{stroke:#ffb352}
 .mini-pulse{fill:none;stroke:white;stroke-width:10;stroke-dasharray:20 102;stroke-linecap:round;opacity:0}
+[data-flow=in] .mini-import{stroke:#409ff7}
+[data-flow=out] .mini-export{stroke:#22cb8a}
+[data-flow=in] .mini-import+.mini-pulse,[data-flow=out] .mini-export+.mini-pulse,
 [data-sun=on] .mini-pv+.mini-pulse,[data-demand=on] .mini-use+.mini-pulse{opacity:1;animation:mini-flow 1.65s linear infinite}
 @keyframes mini-flow{to{stroke-dashoffset:-122}}
 @media(prefers-reduced-motion:reduce){.mini .mini-pulse{animation:none}}
@@ -474,12 +477,22 @@ const house=`<svg class="house" viewBox="0 0 1536 1024" fill="none" stroke-linej
  <rect x="496" y="662" width="51" height="18" rx="9" fill="#253544"/>
  <circle cx="534" cy="671" r="5" fill="#58edb0"/>
 </svg>`;
+// Coordinates use the original 1536 by 1024 illustration. Paths start at their power source.
+const paths={
+ solar:'M522 476V624',
+ grid_import:'M397 1024V843Q397 818 422 818H477Q502 818 502 793V739',
+ grid_export:'M544 739V815Q544 841 570 841H846Q876 841 876 871V899Q876 931 908 931H1107Q1139 931 1139 963V1024',
+ load:'M580 678H997',
+ battery:'M462 678H324',
+ extra:'M807 678V601Q807 578 784 578H752'
+};
+const miniWire=(name,d)=>`<path class="mini-line mini-${name}" d="${d}"/><path class="mini-pulse" d="${d}"/>`;
 // Reuse the full silhouette. Omit fine patterns that alias on small screens.
 const compactHouse=house.replace('class="house"','class="mini-house"')
  .replaceAll('vs-','vsm-')
  .replace(/<[^<>]+fill="url\(#vsm-(?:laths|pvgrid)\)"[^<>]*\/>/g,'')
- .replace('</svg>',`<path class="mini-line mini-pv" d="M522 476V624"/><path class="mini-pulse" d="M522 476V624"/>
- <path class="mini-line mini-use" d="M580 678H997"/><path class="mini-pulse" d="M580 678H997"/></svg>`);
+ .replace('</svg>',miniWire('pv',paths.solar)+miniWire('use',paths.load)
+   +miniWire('import',paths.grid_import)+miniWire('export',paths.grid_export)+'</svg>');
 const ui={
  ro:{tab:'Aspect',language:'Limbă',size:'Dimensiune',small:'Mică',medium:'Medie',large:'Mare',compact:'Vedere compactă',expand:'Extinde',fold:'Restrânge',classic:'Clasic',name:'Titlu în modul compact',defaultName:'Energie solară'},
  en:{tab:'Appearance',language:'Language',size:'Size',small:'Small',medium:'Medium',large:'Large',compact:'Compact view',expand:'Expand',fold:'Collapse',classic:'Classic',name:'Compact title',defaultName:'Solar power'}
@@ -494,15 +507,6 @@ function getLook(c,h){
  if(/noctis/i.test(String(name)))return 'noctis';
  return themes.darkMode?'dark':'light';
 }
-// Coordinates use the original 1536 by 1024 illustration. Paths start at their power source.
-const paths={
- solar:'M522 476V624',
- grid_import:'M397 1024V843Q397 818 422 818H477Q502 818 502 793V739',
- grid_export:'M544 739V815Q544 841 570 841H846Q876 841 876 871V899Q876 931 908 931H1107Q1139 931 1139 963V1024',
- load:'M580 678H997',
- battery:'M462 678H324',
- extra:'M807 678V601Q807 578 784 578H752'
-};
 const pathClass=k=>k==='grid_import'?'blue':k==='load'||k==='extra'?'amber':'green';
 const wire=k=>`<g class="${pathClass(k)}"><path d="${paths[k]}"/><path d="${paths[k]}" visibility="hidden"/></g>`;
 const pack=`<rect x="176" y="602" width="148" height="270" rx="24" fill="#fafbfd" stroke="#d7dbe0" stroke-width="4" style="filter:drop-shadow(0px 8px 9px #25344d25)"/><rect x="220" y="638" width="60" height="17" rx="8" fill="#485464"/><path stroke="#d8dfe8" stroke-width="3" d="M183 733H318M183 807H318"/>`;
@@ -571,7 +575,7 @@ const invEditorHTML=`<style>
  <div id="general-pane" role="tabpanel" aria-labelledby="general"><p></p><ha-form></ha-form></div>
  <div id="style-pane" role="tabpanel" aria-labelledby="style" hidden><ha-form></ha-form></div>
  <div id="inv-pane" role="tabpanel" aria-labelledby="inv" hidden><p></p><ha-form></ha-form></div>
- <small>Vantis Solar Flow Card · v1.9.3</small>`;
+ <small>Vantis Solar Flow Card · v1.9.4</small>`;
 class FluxEditor extends HTMLElement {
  constructor(){
   super();this.attachShadow({mode:'open'});

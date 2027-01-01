@@ -255,6 +255,7 @@ for(const [i,e,label,reading] of [
 ]){
  compactCard.hass={states:{d:v(1),i,e}};
  compactGrid(label,reading);
+ assert.equal(find('ha-card')['data-flow'],reading==='0 W'||reading==='—'?'idle':label==='Import'?'in':'out');
 }
 compactCard.setConfig({...config,compact:true,language:'en'});
 compactCard.hass={states:{s:v(1),l:v(2.42),i:v(1420,'W'),e:v(0)}};
@@ -363,6 +364,11 @@ for(const appearance of ['light','dark','vantis','classic','noctis','auto']){
    roofCard.hass={language:'ro',states:{...skyStates,'weather.place':weather('partlycloudy'),'sun.place':sun(126,46)}};
    const compactMarkup=roofCard.shadowRoot.innerHTML.split('<button type="button" class="mini"')[1].split('</button>')[0];
    assert.match(compactMarkup,/class="mini-house"/);
+   for(const [name,start,end] of [['import','M397 1024','V739'],['export','M544 739','V1024']]){
+    const path=compactMarkup.split('class="mini-line mini-'+name+'" d="')[1].split('"')[0];
+    assert(path.startsWith(start)&&path.endsWith(end));
+    assert(compactMarkup.includes('<path class="mini-pulse" d="'+path+'"/>'));
+   }
    assert.match(compactMarkup,/fill="url\(#vsm-facade\)"/);
    assert.doesNotMatch(compactMarkup,/url\(#vs-|url\(#vsm-laths|url\(#vsm-pvgrid/);
    assert.equal(compactMarkup.includes('class="mini-sky"'),withSky);
