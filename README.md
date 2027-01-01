@@ -6,7 +6,7 @@ The illustrated house shows live paths between the rooftop panels, inverter, gri
 
 ![Illustrated daytime solar export and night-time grid import in rain, using sample data](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
 
-**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.9.2](https://github.com/andreidima11/flux-solar/releases/tag/v1.9.2)**
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.9.3](https://github.com/andreidima11/flux-solar/releases/tag/v1.9.3)**
 
 ## Animated weather and sun
 
@@ -28,9 +28,9 @@ sun: sun.sun
 
 ## Compact dashboard
 
-<img src="https://raw.githubusercontent.com/andreidima11/flux-solar/main/compact.svg" width="400" alt="Compact card with animated solar flow, production, consumption and net export">
+<img src="https://raw.githubusercontent.com/andreidima11/flux-solar/main/compact.svg" width="400" alt="Compact card with animated solar flow, production, consumption and grid export">
 
-The miniature uses the same roof, panels and inverter as the expanded view. Production and consumption appear side by side, with the grid direction below. On narrow cards, the animated sky shows the weather condition and the temperature stays visible when available. [Preview day and night](compact.png).
+The miniature uses the same roof, panels and inverter as the expanded view. Production and consumption appear side by side, with **Import** or **Export** and the current power in W or kW below. The animated sky stays visible in compact view. Expand the card to see the temperature. [Preview day and night](compact.png).
 
 Under **Appearance**, enable **Compact view**. Tap the small house or anywhere on the card to expand it. The up arrow below the house or Escape returns to the summary. In the full view, tap the inverter for diagnostics or History for daily energy totals. The illustrations above use sample data.
 
@@ -93,7 +93,7 @@ New cards from the picker use **Vantis**. Existing cards without a theme keep au
 | `name` | Optional compact heading |
 | `language` | `auto` follows Home Assistant, with English fallback. Use `ro` or `en` to override. |
 
-Choose **Entities** to configure live power, **Appearance** for presentation or **Inverter** for diagnostics. Power is in W or kW. The compact view shows the net direction by comparing import with export. Missing readings are never counted as zero.
+Choose **Entities** to configure live power, **Appearance** for presentation or **Inverter** for diagnostics. Power is in W or kW. The compact view compares import and export to choose the direction, then displays the corresponding sensor reading. When both readings are zero it shows **Import 0 W**. Missing readings are never counted as zero.
 
 ## Configuration
 

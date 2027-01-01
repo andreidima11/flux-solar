@@ -221,6 +221,13 @@ assert.equal(find('.mini').hidden,false);
 assert.equal(find('.live').hidden,true);
 assert.equal(find('.mini-pv-value').textContent+find('.mini-pv-value').unit,'2,75 kW');
 assert.equal(find('.mini-name').textContent,'Acasă');
+const compactGrid=(label,reading)=>{
+ assert.equal(find('.mini-status').textContent,label);
+ assert.equal(find('.mini-grid-power').textContent,reading);
+ assert(find('.mini')['aria-label'].includes(label+' '+reading));
+ assert.doesNotMatch(find('.mini')['aria-label'],/net|°/i);
+};
+compactGrid('Export','750 W');
 assert(!compactCard.shadowRoot.innerHTML.includes('class="balance"'));
 assert.equal(find('ha-card')['data-flow'],'out');
 assert.equal(find('ha-card')['data-look'],'vantis');
@@ -236,6 +243,22 @@ compactCard.hass={states:{d:v(0),i:v(1.2),e:v(0)}};
 assert.equal(find('ha-card')['data-flow'],'in');
 assert.equal(find('ha-card')['data-sun'],'off');
 assert.equal(find('.mini-load').textContent+find('.mini-load').unit,'1,2 kW');
+compactGrid('Import','1,2 kW');
+for(const [i,e,label,reading] of [
+ [v(215,'W'),v(0),'Import','215 W'],
+ [v(0),v(-1.25),'Export','1,25 kW'],
+ [v(1.7),v(.2),'Import','1,7 kW'],
+ [v(.1),v(1.25),'Export','1,25 kW'],
+ [v(0),v(0),'Import','0 W'],
+ [v('unavailable'),v(0),'Fără date','—'],
+ [v(0),v('unknown'),'Fără date','—']
+]){
+ compactCard.hass={states:{d:v(1),i,e}};
+ compactGrid(label,reading);
+}
+compactCard.setConfig({...config,compact:true,language:'en'});
+compactCard.hass={states:{s:v(1),l:v(2.42),i:v(1420,'W'),e:v(0)}};
+compactGrid('Import','1.42 kW');
 editor.setConfig({...calc,inverter:{status:'s'}});
 editor.styleForm['value-changed']({detail:{value:{appearance:'classic',compact:true,language:'en'}}});
 assert.equal(editor.event.detail.config.inverter.status,'s');
@@ -267,7 +290,8 @@ assert.match(sky(),/moon/);assert.doesNotMatch(sky(),/sun-core/);
 for(const [state,pattern] of Object.entries({rainy:'rain',pouring:'rain',lightning:'bolt','lightning-rainy':'bolt',cloudy:'cloud c',fog:'fog',snowy:'snow','snowy-rainy':'rain',hail:'hail',windy:'breeze','windy-variant':'breeze',exceptional:'cloud c'})){
  updateSky(sun(124,27),weather(state),'it');
  assert(sky().includes(pattern),state);
- assert(sk.q('.mini-temp').textContent==='12.5°C');
+ assert(sk.q('.weather-info').textContent.includes('12.5°C'));
+ assert.doesNotMatch(sk.q('.mini')['aria-label'],/°/);
 }
 updateSky(sun(null,25),weather('sunny'));
 assert.doesNotMatch(sky(),/sun-core/);
@@ -347,7 +371,10 @@ for(const appearance of ['light','dark','vantis','classic','noctis','auto']){
    assert.equal(roofCard.q('.mini-load').textContent,'1');
    assert.equal(roofCard.q('ha-card')['data-demand'],'on');
    if(withSky){
-    assert.equal(roofCard.q('.mini-temp').textContent,'12,5°C');
+    assert.doesNotMatch(compactMarkup,/mini-temp|mini-weather|mini-condition/);
+    assert.equal(roofCard.q('.mini-status').textContent,'Export');
+    assert.equal(roofCard.q('.mini-grid-power').textContent,'100 W');
+    assert.doesNotMatch(roofCard.q('.mini').getAttribute('aria-label'),/°|net/i);
     assert.match(roofCard.q('.mini').getAttribute('aria-label'),/Parțial noros/);
    }
    roofCard.q('.mini').onclick();

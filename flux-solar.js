@@ -1,4 +1,4 @@
-// Vantis Solar Flow Card 1.9.2 • Lovelace • fără dependențe
+// Vantis Solar Flow Card 1.9.3 • Lovelace • fără dependențe
 (() => {
 const icons = {
  solar:'M8 7a4 4 0 0 1 8 0M12 1v1M4 4l1 1m14 0 1-1M4 10h16l2 10H2zM9 10 8 20m7-10 1 10M3 15h18',
@@ -96,8 +96,8 @@ ha-card[data-look=vantis]{
  background:var(--vantis-background,linear-gradient(155deg,#162233,#0a111c 75%));
  border-color:#ffffff19;box-shadow:0 6px 22px #0002
 }
-[data-flow=out] .mini-status{color:var(--ring,#147858)}
-[data-flow=in] .mini-status{color:var(--accent,#175a97)}
+[data-flow=out] .mini-details{color:var(--ring,#147858)}
+[data-flow=in] .mini-details{color:var(--accent,#175a97)}
 [data-look=vantis] .hist-toggle{background:transparent;color:var(--accent);box-shadow:none}
 ha-card button.fold{margin:0 auto 2cqw;width:93%;height:auto;min-height:32px;align-items:center;justify-content:center;padding:0;background:transparent;box-shadow:none;border:0;color:var(--accent,#175a97)}
 .fold svg{transform:rotate(180deg)}
@@ -134,13 +134,9 @@ ha-card[data-classic=true] button.mini{--base:var(--card-background-color,transp
 .mini-pv-value{color:var(--mc)}
 .mini-demand{text-align:right}
 .mini-details{display:flex;align-items:center;gap:1.3cqw;grid-column:1/-1;min-width:0;border-top:1px solid var(--line);padding-top:2cqw;color:var(--dim);font-size:clamp(10px,3cqw,14px);line-height:1.3;letter-spacing:-.012em}
-.mini-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex-shrink:0;font-weight:550}
-.mini-weather{min-width:0;display:flex;align-items:center;margin-left:auto;justify-content:flex-end;gap:1cqw;white-space:nowrap}
-.mini-temp{flex:none;color:inherit;font-weight:550}
-.mini-condition{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.mini-weather[data-brief=true] .mini-condition{display:none}
+.mini-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:550}
+.mini-grid-power{margin-left:auto;white-space:nowrap;font-size:1.16em;font-weight:620;letter-spacing:-.02em}
 @container(max-width:355px){
- .mini-weather:has(.mini-temp:not(:empty)) .mini-condition{display:none}
  ha-card button.mini{padding-right:3cqw;padding-left:36%;column-gap:1cqw}
 }
 @container(max-width:265px){
@@ -575,7 +571,7 @@ const invEditorHTML=`<style>
  <div id="general-pane" role="tabpanel" aria-labelledby="general"><p></p><ha-form></ha-form></div>
  <div id="style-pane" role="tabpanel" aria-labelledby="style" hidden><ha-form></ha-form></div>
  <div id="inv-pane" role="tabpanel" aria-labelledby="inv" hidden><p></p><ha-form></ha-form></div>
- <small>Vantis Solar Flow Card · v1.9.2</small>`;
+ <small>Vantis Solar Flow Card · v1.9.3</small>`;
 class FluxEditor extends HTMLElement {
  constructor(){
   super();this.attachShadow({mode:'open'});
@@ -862,7 +858,7 @@ class FluxSolar extends HTMLElement {
  set hass(h){this.h=h;this.update()}
  build(lang){
   const c=this.cfg,t=strings[lang];
-  this.langKey=lang;this.last=null;
+  this.langKey=lang;this.last=null;this.compactCondition='';
   this.fmt=new Intl.NumberFormat(lang,{maximumFractionDigits:2});
   this.invFmt=new Intl.NumberFormat(lang,{maximumFractionDigits:4});
   this.invKeys=invFields.filter(k=>typeof c.inverter?.[k]==='string'&&c.inverter[k].trim());
@@ -876,7 +872,7 @@ class FluxSolar extends HTMLElement {
     </span>
     <span class="mini-reading"><span class="mini-name"></span><b class="mini-pv-value"></b></span>
     <span class="mini-reading mini-demand"><span>${t.load}</span><b class="mini-load"></b></span>
-    <span class="mini-details"><span class="mini-status"></span><span class="mini-weather" hidden><span class="mini-condition"></span><span class="mini-temp"></span></span></span>
+    <span class="mini-details"><span class="mini-status"></span><b class="mini-grid-power"></b></span>
    </button><div class="live">
    <main>${c.sun||c.weather?'<svg class="sky" viewBox="0 0 400 154" aria-hidden="true"></svg>':''}<div class="scene">${house}
     <svg class="wire" viewBox="0 0 1536 1024" aria-hidden="true">
@@ -948,18 +944,13 @@ class FluxSolar extends HTMLElement {
    moveClouds(svg,breeze);
    if(point)svg.querySelector('.sun-orbit').style.transform=`translate(${point[0]}px,${point[1]}px)`;
   }
-  const link=q('.weather-info'),mini=q('.mini-weather'),t=strings[this.langKey];
+  const link=q('.weather-info'),t=strings[this.langKey];
   const entityId=text?c.weather:c.sun;
   link.hidden=!text&&!angle;
   link.textContent=text||(angle?t.sun+' · '+angle:'');
   link.title=[text,angle?t.sun+' (az / el) '+angle:''].filter(Boolean).join(' · ');
   link.onclick=()=>this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId},bubbles:true,composed:true}));
-  mini.hidden=!text;
-  const [conditionText,temperature='']=text.split(' · ');
-  q('.mini-condition').textContent=conditionText;
-  q('.mini-temp').textContent=temperature;
-  mini.title=text;
-  mini.setAttribute('data-brief',String(!!temperature&&text.length>22));
+  this.compactCondition=text.split(' · ')[0];
  }
  initInverter(lang){
   const q=this.q,t=invText[lang],trigger=q('.inv-open'),back=q('.inv-back');
@@ -1163,13 +1154,20 @@ class FluxSolar extends HTMLElement {
    val.load=total(val.grid_import);
   }
   const soc=read('battery_soc'),a=Math.abs(val.grid_import),b=Math.abs(val.grid_export);
-  const summary=conflict?t.conflict:inputs(c).some(k=>!c[k])?t.setup:main.some(k=>val[k]==null)?t.missing:a>b?t.imp:a<b?t.exp:t.balanced;
+  const warning=conflict?t.conflict:inputs(c).some(k=>!c[k])?t.setup:'';
+  const summary=warning||(main.some(k=>val[k]==null)?t.missing:a>b?t.imp:a<b?t.exp:t.balanced);
   this.q('main').setAttribute('aria-label',t.title+' · '+summary);
   const power=n=>n==null?'—':this.fmt.format(Math.abs(n)*(n&&Math.abs(n)<1?1000:1))+(n&&Math.abs(n)<1?' W':' kW');
   const net=val.grid_import==null||val.grid_export==null?null:a-b;
   this.q('ha-card').setAttribute('data-flow',net>0?'in':net<0?'out':'idle');
   this.q('ha-card').setAttribute('data-sun',Math.abs(val.solar)>0?'on':'off');
-  this.q('.mini-status').textContent=summary;
+  // Choose the active direction, then show its meter reading without subtracting the other meter.
+  const exporting=net!=null&&net<0;
+  const grid=exporting?val.grid_export:val.grid_import;
+  const label=warning||(net==null?t.missing:exporting?'Export':'Import');
+  const amount=warning?'':net==null?'—':grid===0?'0 W':power(grid);
+  this.q('.mini-status').textContent=label;
+  this.q('.mini-grid-power').textContent=amount;
   this.q('ha-card').setAttribute('data-demand',Math.abs(val.load)>0?'on':'off');
   for(const [selector,n] of [['.mini-pv-value',val.solar],['.mini-load',val.load]]){
    const el=this.q(selector),reading=power(n),split=reading.lastIndexOf(' ');
@@ -1179,7 +1177,7 @@ class FluxSolar extends HTMLElement {
     const unit=document.createElement('small');unit.textContent=reading.slice(split);el.append(unit);
    }
   }
-  this.q('.mini').setAttribute('aria-label',[ui[lang].expand,c.name,t.solar+' '+power(val.solar),t.load+' '+power(val.load),summary,this.q('.mini-weather').title].filter(Boolean).join(' · '));
+  this.q('.mini').setAttribute('aria-label',[ui[lang].expand,c.name,t.solar+' '+power(val.solar),t.load+' '+power(val.load),[label,amount].filter(Boolean).join(' '),this.compactCondition].filter(Boolean).join(' · '));
   const wires=this.shadowRoot.querySelectorAll('.wire g');
   this.keys.forEach((k,i)=>{
    let v=val[k], status=['','↑','→','↓'][i]||'';
