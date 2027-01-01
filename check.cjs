@@ -77,7 +77,7 @@ assert.equal(lines[4].lastChild.class,'pulse');
 card.setConfig({});
 assert(!card.shadowRoot.innerHTML.includes('M462 678H324'));
 assert(!card.shadowRoot.innerHTML.includes('M807 678V601'));
-assert(card.shadowRoot.innerHTML.includes('data:image/webp;base64,'));
+assert(card.shadowRoot.innerHTML.includes('id="vs-facade"'));
 console.log('Flow visibility, battery direction and optional equipment OK');
 
 assert(!card.shadowRoot.innerHTML.includes('<header>'));
@@ -221,7 +221,7 @@ assert.equal(find('.mini').hidden,false);
 assert.equal(find('.live').hidden,true);
 assert.equal(find('.mini-values b').textContent,'2,75 kW');
 assert.equal(find('.mini-info b').textContent,'Acasă');
-assert.equal(find('.balance b').textContent,'750 W');
+assert(!compactCard.shadowRoot.innerHTML.includes('class="balance"'));
 assert.equal(find('ha-card')['data-flow'],'out');
 assert.equal(find('ha-card')['data-look'],'vantis');
 assert.equal(find('ha-card')['data-size'],'small');
@@ -323,4 +323,30 @@ for(const appearance of ['light','dark','vantis','classic','noctis','auto']){
  assert.match(gustCard.shadowRoot.innerHTML,/class="live-metrics"/);
  assert.doesNotMatch(gustCard.shadowRoot.innerHTML,/\.solar\{[^}]*border-radius:50%/);
 }
-console.log('Wind units, calm and missing winds, phase on reversal, sky layering and shared header OK');
+console.log('Wind units, calm and missing winds, phase on reversal and sky layering OK');
+
+for(const appearance of ['light','dark','vantis','classic','noctis','auto']){
+ for(const size of ['small','medium','large']){
+  for(const withSky of [false,true]){
+   const roofCard=new C();
+   roofCard.setConfig({...(withSky?skyCfg:calc),appearance,size,compact:true});
+   roofCard.hass={language:'ro',states:{...skyStates,'weather.place':weather('partlycloudy'),'sun.place':sun(126,46)}};
+   roofCard.q('.mini').onclick();
+   const markup=roofCard.shadowRoot.innerHTML.split('<div class="live">')[1].split('<section class="history"')[0];
+   assert(markup.trim().startsWith('<main>'));
+   assert.equal(markup.includes('class="sky"'),withSky);
+   assert.doesNotMatch(markup,/class="balance"/);
+   const mainArea=markup.split('</main>')[0],lower=markup.split('</main>')[1];
+   assert.match(mainArea,/class="live-metrics">.*class="solar".*class="load"/);
+   assert.doesNotMatch(mainArea,/class="grid_import"|class="grid_export"|class="fold"/);
+   assert.match(lower,/class="stats">.*class="grid_import".*class="grid_export"/);
+   assert.doesNotMatch(lower,/class="load"/);
+   assert.match(lower,/class="fold"/);
+   if(withSky)assert.match(roofCard.q('.sky').innerHTML,/id="sky-mist"/);
+   roofCard.q('.solar').onclick();assert.equal(roofCard.event.detail.entityId,calc.solar_to_load);
+   roofCard.q('.load').onclick();assert.equal(roofCard.event.detail.entityId,calc.solar_to_load);
+   roofCard.q('.fold').onclick();assert.equal(roofCard.q('.mini').hidden,false);
+  }
+ }
+}
+console.log('Roof readings, grid-only lower row, clear sky and compact controls OK in 36 variants');

@@ -6,11 +6,11 @@ The illustrated house shows live paths between the rooftop panels, inverter, gri
 
 ![Illustrated daytime solar export and night-time grid import in rain, using sample data](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
 
-**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.8.0](https://github.com/andreidima11/flux-solar/releases/tag/v1.8.0)**
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.9.0](https://github.com/andreidima11/flux-solar/releases/tag/v1.9.0)**
 
 ## Animated weather and sun
 
-Production and net grid power share the same header across every theme. The production value stays green. The cloud textures and sunlight are embedded in the module, so the sky needs no external image service.
+Production sits directly above the panels and consumption above the house. Thin guide lines connect each reading to the roof. Grid import and export appear below the house. The upper sky stays free of controls and readings. The card draws the house and clouds with inline SVG in every theme.
 
 <img src="https://raw.githubusercontent.com/andreidima11/flux-solar/main/weather.svg" alt="Animated solar flow with a partly cloudy sky above the roof" width="400">
 
@@ -28,7 +28,7 @@ sun: sun.sun
 
 ## Compact dashboard
 
-Under **Appearance**, enable **Compact view**. Tap the small house or anywhere on the card to expand it. The up arrow or Escape returns to the summary. In the full view, tap the inverter for diagnostics or History for daily energy totals. The illustrations above use sample data.
+Under **Appearance**, enable **Compact view**. Tap the small house or anywhere on the card to expand it. The up arrow below the house or Escape returns to the summary. In the full view, tap the inverter for diagnostics or History for daily energy totals. The illustrations above use sample data.
 
 To update an existing dashboard, keep your sensor IDs and add these lines to the card:
 
@@ -89,7 +89,7 @@ New cards from the picker use **Vantis**. Existing cards without a theme keep au
 | `name` | Optional compact heading |
 | `language` | `auto` follows Home Assistant, with English fallback. Use `ro` or `en` to override. |
 
-Choose **Entities** to configure live power, **Appearance** for presentation or **Inverter** for diagnostics. Power is in W or kW. Net import is grid import minus grid export. A negative result is shown as net export. Missing readings are never counted as zero.
+Choose **Entities** to configure live power, **Appearance** for presentation or **Inverter** for diagnostics. Power is in W or kW. The compact view shows the net direction by comparing import with export. Missing readings are never counted as zero.
 
 ## Configuration
 

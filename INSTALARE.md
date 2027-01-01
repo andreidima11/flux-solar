@@ -20,7 +20,7 @@ Cardul adună puterea din panouri spre casă cu importul pentru a afla consumul 
 
 Cardurile noi pornesc cu tema Vantis. Cele existente își păstrează tema. Pentru a folosi noul aspect, deschide **Aspect** și alege **Vantis**. Poți selecta dimensiunea, limba și titlul compact. Limba automată urmează Home Assistant și folosește engleza când limba nu este româna.
 
-Pentru afișare compactă, activează **Vedere compactă** și lasă înălțimea automată. Apasă cardul pentru a vedea casa, apoi săgeata în sus sau Escape pentru a reveni. În YAML poți adăuga aceste opțiuni la senzorii existenți.
+Pentru afișare compactă, activează **Vedere compactă** și lasă înălțimea automată. Apasă cardul pentru a vedea casa, apoi săgeata de sub casă sau Escape pentru a reveni. În YAML poți adăuga aceste opțiuni la senzorii existenți.
 
 ```yaml
 appearance: vantis
@@ -45,8 +45,8 @@ sun: sun.sun
 
 Apasă pe vreme lângă **Istoric** pentru detalii. Dacă ai configurat doar Soare, aici apar azimutul și elevația, în această ordine. Animațiile respectă opțiunea de reducere a mișcării din sistem.
 
-## Aspectul cerului în v1.8.0
+## Aspectul cerului în v1.9.0
 
-Producția verde apare în stânga sus și puterea netă din rețea sau livrată în rețea în dreapta, în toate temele. Pentru nori și ploaie folosește entitatea **Vreme** deja selectată. Nu ai nevoie de un senzor de vânt separat.
+Cerul rămâne liber în partea de sus. Producția apare deasupra panourilor, iar consumul deasupra casei. Liniile subțiri leagă valorile de acoperiș. Importul și exportul apar doar sub casă în vederea extinsă. Pentru nori și ploaie folosește entitatea **Vreme** deja selectată. Nu ai nevoie de un senzor de vânt separat.
 
 Norii trec prin fața soarelui în două straturi. Viteza animației depinde de vânt. La calm, norii stau pe loc. Când viteza lipsește, se deplasează încet. Cardul interpretează viteza fără unitate ca km/h. Direcția est–vest a vântului schimbă sensul de deplasare și înclinarea ploii. Pozițiile norilor sunt ilustrative.
