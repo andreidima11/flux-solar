@@ -44,3 +44,9 @@ sun: sun.sun
 În ambele moduri, estul este în stânga și vestul în dreapta. Cardul proiectează azimutul și elevația pe cerul desenat, independent de orientarea acoperișului. După apus, soarele dispare. Luna și stelele sunt decorative. Dacă alegi doar vremea, soarele are o poziție ilustrativă. Dacă ai ales o entitate Soare și îi lipsesc coordonatele, cardul ascunde soarele.
 
 Apasă pe vreme lângă **Istoric** pentru detalii. Dacă ai configurat doar Soare, aici apar azimutul și elevația, în această ordine. Animațiile respectă opțiunea de reducere a mișcării din sistem.
+
+## Aspectul cerului în v1.8.0
+
+Producția verde apare în stânga sus și puterea netă din rețea sau livrată în rețea în dreapta, în toate temele. Pentru nori și ploaie folosește entitatea **Vreme** deja selectată. Nu ai nevoie de un senzor de vânt separat.
+
+Norii trec prin fața soarelui în două straturi. Viteza animației depinde de vânt. La calm, norii stau pe loc. Când viteza lipsește, se deplasează încet. Cardul interpretează viteza fără unitate ca km/h. Direcția est–vest a vântului schimbă sensul de deplasare și înclinarea ploii. Pozițiile norilor sunt ilustrative.

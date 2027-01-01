@@ -4,11 +4,13 @@ A Home Assistant dashboard card for live solar production, household demand and 
 
 The illustrated house shows live paths between the rooftop panels, inverter, grid and household. The optional battery changes direction when it discharges. Inactive paths stop moving. The illustration is embedded in the card and loads locally.
 
-![Vantis compact and expanded views with Noctis history, illustrative readings](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
+![Illustrated daytime solar export and night-time grid import in rain, using sample data](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
 
-**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.7.0](https://github.com/andreidima11/flux-solar/releases/tag/v1.7.0)**
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.8.0](https://github.com/andreidima11/flux-solar/releases/tag/v1.8.0)**
 
 ## Animated weather and sun
+
+Production and net grid power share the same header across every theme. The production value stays green. The cloud textures and sunlight are embedded in the module, so the sky needs no external image service.
 
 <img src="https://raw.githubusercontent.com/andreidima11/flux-solar/main/weather.svg" alt="Animated solar flow with a partly cloudy sky above the roof" width="400">
 
@@ -20,12 +22,13 @@ sun: sun.sun
 ```
 
 - **Weather** supplies the current condition and temperature. Tap the weather reading beside History for entity details. Clouds, rain, snow, hail, fog, wind and lightning respond to the reported condition. With weather alone, sunny and partly cloudy skies use a decorative sun.
+- Cloud layers cross in front of the sun at different speeds. The selected weather entity supplies `wind_speed`, `wind_speed_unit` and `wind_bearing`. Zero speed pauses the clouds. Missing speed gives a gentle drift. Speed without a unit is interpreted as km/h. The animation uses a bounded visual scale, with the east–west component of wind direction controlling travel and rain tilt. Cloud positions are illustrative.
 - **Sun** uses azimuth and elevation, with east on the left and west on the right. Height follows elevation. This is a compressed sky projection independent of the illustrated roof direction. The sun disappears below the horizon. The moon and stars are decorative. When a selected Sun entity lacks coordinates, the card does not invent a position.
 - With Sun alone, the reading next to History shows azimuth followed by elevation in degrees. The sky works in both views and respects reduced motion. Leaving both fields empty keeps the previous layout.
 
 ## Compact dashboard
 
-Under **Appearance**, enable **Compact view**. Tap the small house or anywhere on the card to expand it. The up arrow or Escape returns to the summary. In the full view, tap the inverter for diagnostics or History for daily energy totals. The preview above uses sample data.
+Under **Appearance**, enable **Compact view**. Tap the small house or anywhere on the card to expand it. The up arrow or Escape returns to the summary. In the full view, tap the inverter for diagnostics or History for daily energy totals. The illustrations above use sample data.
 
 To update an existing dashboard, keep your sensor IDs and add these lines to the card:
 
@@ -76,7 +79,7 @@ In HACS, open the three-dot menu and select **Custom repositories**. Add this re
 
 ## Appearance / Aspect
 
-New cards from the picker use **Vantis** with green production and a net grid reading. Existing cards without a theme keep automatic theme selection. Card corners still follow Home Assistant.
+New cards from the picker use **Vantis**. Existing cards without a theme keep automatic theme selection. Card corners still follow Home Assistant.
 
 | Option | Values |
 | --- | --- |

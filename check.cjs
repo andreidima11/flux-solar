@@ -289,3 +289,38 @@ for(const key of ['sun','weather']){
  assert(!(key in C.getStubConfig()));
 }
 console.log('Sun position, night, all 15 conditions, units, missing states and independent optional entities OK');
+
+const gustCard=new C();
+gustCard.setConfig(skyCfg);
+const gust=(wind_speed,wind_speed_unit,wind_bearing)=>{
+ const w=weather('rainy');
+ Object.assign(w.attributes,{wind_speed,wind_speed_unit,wind_bearing});
+ gustCard.hass={language:'ro',states:{...skyStates,'weather.place':w,'sun.place':sun(123,45)}};
+ return gustCard.q('.sky').querySelectorAll('.cloud-bank')[0].style.cssText;
+};
+const duration=s=>parseFloat(s.split('--seconds:')[1]);
+const gentle=gust(5,'km/h',270);
+const sheet=gustCard.q('.sky');
+assert.match(gentle,/--dir:normal/);
+assert.match(sheet.style.cssText,/--slope:-/);
+assert(sheet.innerHTML.indexOf('sun-orbit')<sheet.innerHTML.indexOf('cloud-bank'));
+assert.match(sheet.innerHTML,/mask="url\(#sky-rain\)"/);
+assert.match(gustCard.q('.mini-sky').innerHTML,/mask="url\(#mini-sky-rain\)"/);
+const faster=gust(10,'m/s','E');
+assert.match(faster,/--dir:reverse/);
+assert(duration(faster)<duration(gentle));
+assert.equal(duration(gust(36,'km/h',90)),duration(faster));
+assert(Math.abs(duration(gust(10,'mph',90))-duration(gust(16.09344,'km/h',90)))<.001);
+assert(Math.abs(duration(gust(10,'kn',90))-duration(gust(18.52,'km/h',90)))<.001);
+assert.match(gust(0,'km/h',0),/--play:paused/);
+assert.match(gust(undefined,'km/h',0),/--play:running/);
+const motion={currentTime:2500,animationName:'sail',effect:{getTiming:()=>({duration:10000,direction:'normal'})}};
+sheet.querySelectorAll('.cloud-bank')[0].getAnimations=()=>[motion];
+const reversed=gust(26,'km/h',90);
+assert(Math.abs(motion.currentTime-duration(reversed)*750)<.01);
+for(const appearance of ['light','dark','vantis','classic','noctis','auto']){
+ gustCard.setConfig({...skyCfg,appearance});
+ assert.match(gustCard.shadowRoot.innerHTML,/class="live-metrics"/);
+ assert.doesNotMatch(gustCard.shadowRoot.innerHTML,/\.solar\{[^}]*border-radius:50%/);
+}
+console.log('Wind units, calm and missing winds, phase on reversal, sky layering and shared header OK');
