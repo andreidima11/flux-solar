@@ -31,3 +31,16 @@ size: medium
 ## Invertor și istoric
 
 În fila **Invertor**, alege doar entitățile disponibile. Apasă invertorul desenat pe casă pentru valorile live. **Istoric** afișează ziua curentă și permite alegerea altei date. Datele vin din tabloul Energie și nu includ gazul. Apasă un total și apoi o bară pentru a vedea valoarea pe oră.
+
+## Vreme și poziția soarelui
+
+În **Entități**, selectează **Vreme** pentru condițiile meteo și temperatura actuală și **Soare** pentru poziția soarelui. Ambele câmpuri sunt opționale. Pentru YAML, adaugă doar liniile dorite lângă senzorii de putere și înlocuiește identificatorii cu cei din Home Assistant.
+
+```yaml
+weather: weather.home
+sun: sun.sun
+```
+
+În ambele moduri, estul este în stânga și vestul în dreapta. Cardul proiectează azimutul și elevația pe cerul desenat, independent de orientarea acoperișului. După apus, soarele dispare. Luna și stelele sunt decorative. Dacă alegi doar vremea, soarele are o poziție ilustrativă. Dacă ai ales o entitate Soare și îi lipsesc coordonatele, cardul ascunde soarele.
+
+Apasă pe vreme lângă **Istoric** pentru detalii. Dacă ai configurat doar Soare, aici apar azimutul și elevația, în această ordine. Animațiile respectă opțiunea de reducere a mișcării din sistem.

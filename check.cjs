@@ -242,3 +242,50 @@ assert.equal(editor.event.detail.config.inverter.status,'s');
 assert.equal(editor.event.detail.config.solar_to_load,calc.solar_to_load);
 assert.equal(editor.event.detail.config.compact,true);
 console.log('Compact view, navigation, appearance, net grid power and language overrides OK');
+
+const sk=new C(),skyCfg={...calc,appearance:'vantis',weather:'weather.place',sun:'sun.place'};
+const sun=(azimuth,elevation,state='above_horizon')=>({state,attributes:{azimuth,elevation}});
+const weather=state=>({state,attributes:{temperature:12.5,temperature_unit:'°C'}});
+const skyStates={d:v(1),e:v(.1),i:v(0)};
+const updateSky=(s,w,language='ro')=>{sk.hass={language,states:{...skyStates,'sun.place':s,'weather.place':w}}};
+sk.setConfig(skyCfg);
+updateSky(sun(90,0),weather('partlycloudy'));
+const sky=()=>sk.q('.sky').innerHTML;
+const pos=()=>sk.q('.sky').querySelector('.sun-orbit').style.transform;
+assert.equal(pos(),'translate(36px,79px)');
+assert.equal(sk.q('.weather-info').textContent,'Parțial noros · 12,5°C');
+sk.q('.weather-info').onclick();
+assert.equal(sk.event.detail.entityId,'weather.place');
+assert.match(sky(),/cloud c/);
+assert.match(sk.q('.mini-sky').innerHTML,/sun-rays/);
+updateSky(sun(180,90),weather('sunny'));
+assert.equal(pos(),'translate(200px,27px)');
+updateSky(sun(270,0),weather('sunny'));
+assert.equal(pos(),'translate(364px,79px)');
+updateSky(sun(192,-4,'below_horizon'),weather('clear-night'));
+assert.match(sky(),/moon/);assert.doesNotMatch(sky(),/sun-core/);
+for(const [state,pattern] of Object.entries({rainy:'rain',pouring:'rain',lightning:'bolt','lightning-rainy':'bolt',cloudy:'cloud c',fog:'fog',snowy:'snow','snowy-rainy':'rain',hail:'hail',windy:'breeze','windy-variant':'breeze',exceptional:'cloud c'})){
+ updateSky(sun(124,27),weather(state),'it');
+ assert(sky().includes(pattern),state);
+ assert(sk.q('.mini-weather').textContent.includes('12.5°C'));
+}
+updateSky(sun(null,25),weather('sunny'));
+assert.doesNotMatch(sky(),/sun-core/);
+updateSky({state:'unavailable'},weather('unavailable'));
+assert.equal(sk.q('.weather-info').hidden,true);
+assert.equal(sky(),'');
+sk.setConfig({...calc,weather:'weather.place'});
+updateSky(undefined,weather('rainy'));
+assert.match(sky(),/rain/);
+sk.setConfig({...calc,sun:'sun.place'});
+updateSky(sun(213,34),undefined);
+assert.match(sky(),/sun-core/);
+sk.q('.weather-info').onclick();
+assert.equal(sk.event.detail.entityId,'sun.place');
+for(const key of ['sun','weather']){
+ const field=editor.form.schema.find(f=>f.name===key);
+ assert(!field.required);
+ assert.equal(field.selector.entity.domain,key);
+ assert(!(key in C.getStubConfig()));
+}
+console.log('Sun position, night, all 15 conditions, units, missing states and independent optional entities OK');

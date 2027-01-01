@@ -1,4 +1,4 @@
-// Vantis Solar Flow Card 1.6.0 • Lovelace • fără dependențe
+// Vantis Solar Flow Card 1.7.0 • Lovelace • fără dependențe
 (() => {
 const icons = {
  solar:'M8 7a4 4 0 0 1 8 0M12 1v1M4 4l1 1m14 0 1-1M4 10h16l2 10H2zM9 10 8 20m7-10 1 10M3 15h18',
@@ -152,6 +152,116 @@ ha-card[data-size=small][data-look=vantis] main{padding-top:18cqw}
 [data-size=large] .stats strong{font-size:5.6cqw}
 [data-size=large] .stats i svg{width:6.5cqw;height:6.5cqw}
 `;
+// Orthographic projection onto the east-west and vertical axes. HA azimuth
+// starts at north and increases clockwise. Compress the sky to fit the roof.
+function solarPoint(az,el){
+ const rad=Math.PI/180;
+ return [200-164*Math.sin(az*rad)*Math.cos(el*rad),79-52*Math.sin(el*rad)];
+}
+const wxLabels={
+ sunny:['Sunny','Senin'],'clear-night':['Clear night','Noapte senină'],partlycloudy:['Partly cloudy','Parțial noros'],
+ cloudy:['Cloudy','Noros'],rainy:['Rain','Ploaie'],pouring:['Heavy rain','Ploaie torențială'],
+ snowy:['Snow','Ninsoare'],'snowy-rainy':['Sleet','Lapoviță'],hail:['Hail','Grindină'],
+ fog:['Fog','Ceață'],windy:['Windy','Vânt'],'windy-variant':['Wind and clouds','Vânt și nori'],
+ lightning:['Thunderstorm','Furtună'],'lightning-rainy':['Thunderstorm and rain','Furtună cu ploaie'],
+ exceptional:['Exceptional weather','Vreme excepțională']
+};
+const numberOrNull=value=>typeof value==='number'&&Number.isFinite(value)?value:
+ typeof value==='string'&&value.trim()&&Number.isFinite(Number(value))?Number(value):null;
+function skyData(c,h,lang,fmt){
+ const weather=h.states[c.weather],sun=h.states[c.sun],raw=weather?.state;
+ const condition=Object.hasOwn(wxLabels,raw)?raw:'';
+ const az=numberOrNull(sun?.attributes?.azimuth),el=numberOrNull(sun?.attributes?.elevation);
+ const night=c.sun?sun?.state==='below_horizon'||(sun?.state==='above_horizon'&&el!=null&&el<0):condition==='clear-night';
+ const valid=az!=null&&az>=0&&az<=360&&el!=null&&el>=-90&&el<=90&&['above_horizon','below_horizon'].includes(sun?.state);
+ const point=c.sun?(valid&&!night?solarPoint(az,el):null):
+   ['sunny','partlycloudy'].includes(condition)?[126,40]:null;
+ const temp=numberOrNull(weather?.attributes?.temperature);
+ const unit=weather?.attributes?.temperature_unit||h.config?.unit_system?.temperature||'';
+ const label=condition?wxLabels[condition][lang==='ro'?1:0]:'';
+ const text=label&&temp!=null?label+' · '+fmt.format(temp)+unit:label;
+ const angle=valid?fmt.format(az)+'° / '+fmt.format(el)+'°':'';
+ return {condition,night,point,text,angle};
+}
+const clouds=[[41,28,.76],[171,9,1.14],[297,29,.83]];
+function skyArt(condition,night,showSun){
+ const mix=condition==='snowy-rainy',snow=mix||condition==='snowy',hail=condition==='hail';
+ const rain=mix||['rainy','pouring','lightning-rainy'].includes(condition);
+ const storm=condition.startsWith('lightning'),wind=condition.startsWith('windy');
+ const cloudy=rain||snow||hail||storm||['cloudy','windy-variant','partlycloudy','exceptional'].includes(condition);
+ const dim=cloudy&&condition!=='partlycloudy';
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ let svg='';
+ if(night){
+  svg+=`<g class="stars" fill="#cfe6ff">${repeat(18,i=>`<circle cx="${14+(i*83)%369}" cy="${11+(i*31)%71}" r="${i%3===0?1.6:1}"/>`)}</g>
+   <path class="moon" fill="#fff2cd" d="M296 18a18 18 0 1 0 23 23 18 18 0 0 1-23-23"/>`;
+ }
+ if(showSun)svg+=`<g class="sun-orbit" opacity="${dim?.53:1}">
+  <circle r="30" fill="#ffb745" opacity=".09"/><circle r="21" fill="#ffc650" opacity=".15"/>
+  <g class="sun-rays" stroke="#ffca68" stroke-width="2.2" stroke-linecap="round">${repeat(12,i=>`<path transform="rotate(${i*30})" d="M0 -17v-${i%2?3:6}"/>`)}</g>
+  <circle class="sun-core" fill="#ffca60" r="13"/><circle fill="#ffe89c" cy="-2" r="11"/>
+ </g>`;
+ if(cloudy){
+  const cloud=(x,y,k,i)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="cloud c${i}">
+   <path d="M15 38a13 13 0 0 1 0-26A17 17 0 0 1 47 10a12 12 0 0 1 19 6 11 11 0 1 1 1 22Z" fill="${storm?'#7186a4':'#9cb9d4'}"/>
+   <path d="M14 30a9 9 0 0 1 2-18A17 17 0 0 1 47 10a12 12 0 0 1 19 6 8 8 0 1 1 1 14Z" fill="${storm?'#9bafc8':night?'#bbcee5':'#e3f2ff'}"/>
+   </g></g>`;
+  svg+=(dim?clouds:[[51,35,.76],[249,24,1.02]]).map((a,i)=>cloud(...a,i)).join('');
+ }
+ if(rain||snow||hail){
+  const count=condition==='pouring'?16:9;
+  svg+=clouds.map(([x,y,k],i)=>repeat(count,j=>{
+   const dx=x+(10+((j*37)%62))*k,dy=y+38*k+3+(j*13%21);
+   const delay=-(j*.37+i*.21);
+   const drop=rain&&(!mix||j%2);
+   return `<g transform="translate(${dx} ${dy})"><g class="${drop?'rain':hail?'hail':'snow'}" style="animation-delay:${delay}s">${drop?'<path d="M0 0l-3 7" stroke="#62baff" stroke-width="2" stroke-linecap="round"/>':'<circle r="2.2" fill="#f3fbff" stroke="#a8cfea" stroke-width=".6"/>'}</g></g>`;
+  })).join('');
+ }
+ if(storm)svg+='<path class="bolt" d="M210 50l-15 22h11l-7 18 23-26h-13l10-14Z" fill="#ffe58c"/>';
+ if(wind||condition==='fog')svg+=`<g fill="none" stroke="#a5cbeb" stroke-width="${wind?2.3:8}" stroke-linecap="round">
+  ${repeat(wind?3:6,i=>`<path class="${wind?'breeze':'fog'}" style="animation-delay:-${i*.8}s" d="M${35+i*109%235} ${wind?60+i*12:24+i*12}h${wind?86:112}${wind?'a7 7 0 1 0-7-7':''}"/>`)}
+ </g>`;
+ return svg;
+}
+const skyCSS=`
+/* Leave the original layout intact until an entity is chosen. */
+ha-card[data-sky=true] main{padding-top:61cqw}
+ha-card[data-sky=true][data-look=vantis] main{padding-top:37cqw}
+ha-card[data-sky=true] .scene:after{display:none}
+.sky{position:absolute;width:100%;height:auto;left:0;top:42cqw;pointer-events:none;z-index:1;overflow:visible}
+[data-look=vantis] .sky{top:18cqw}
+[data-size=small] .sky{top:43cqw}
+[data-look=vantis][data-size=small] .sky{top:19cqw}
+[data-sky=true][data-night=true] main{background:radial-gradient(ellipse at 60% 48%,#356baf3b,transparent 58%),linear-gradient(180deg,transparent,#0b1936 47%,transparent 86%)}
+.day[data-night=true] main{background:linear-gradient(180deg,#233e67,#10213f 56%,transparent 86%)}
+.day[data-night=true] .scene:before{filter:brightness(.65) saturate(.8)}
+.day .cloud,.day .moon{filter:drop-shadow(0 1px 2px #34538166)}
+.sun-orbit{transition:transform 2.4s ease-in-out}
+.sun-core{filter:drop-shadow(0 0 7px #ffae38)}
+.sun-rays{animation:solar-spin 46s linear infinite;transform-origin:0 0}
+.stars,.moon{animation:glimmer 4s ease-in-out infinite alternate}
+.cloud,.fog{animation:drift 9s ease-in-out infinite alternate}
+.c1{animation-duration:12s;animation-delay:-7s}.c2{animation-delay:-4s}
+.rain,.hail,.snow{animation:shower 1s linear infinite}
+.snow{animation:flurry 3s ease-in-out infinite}.hail{animation-duration:.73s}
+.bolt{animation:thunder 6s ease infinite}
+.breeze{stroke-dasharray:50 100;animation:gust 3s linear infinite}
+.fog{opacity:.55}
+@keyframes solar-spin{to{transform:rotate(360deg)}}
+@keyframes drift{from{transform:translateX(-11px)}to{transform:translateX(10px)}}
+@keyframes glimmer{from{opacity:.62}to{opacity:1}}
+@keyframes shower{0%{opacity:0}25%,68%{opacity:1}100%{opacity:0;transform:translate(-9px,20px)}}
+@keyframes flurry{0%{opacity:0}45%{opacity:1;transform:translate(5px,12px)}100%{opacity:0;transform:translate(-3px,25px)}}
+@keyframes thunder{0%,55%,100%{opacity:.28}60%,67%{opacity:1}}
+@keyframes gust{to{stroke-dashoffset:-150}}
+@media(prefers-reduced-motion:reduce){.sky *,.mini-sky *{animation:none!important;transition:none!important}}
+.live-actions{margin:0 3.5cqw 3.5cqw;display:flex;align-items:stretch;gap:2cqw}
+.live-actions .hist-toggle{margin:0;flex:1}
+.live-actions .weather-info{height:auto;justify-content:center;align-items:center;font-size:3.3cqw;font-weight:550;text-align:center;flex:1.55;overflow-wrap:anywhere;line-height:1.3}
+.live-actions .weather-info[hidden]+.hist-toggle{flex:1}
+.mini-weather{font-size:clamp(10px,3cqw,13px);color:var(--muted,#455767);overflow-wrap:anywhere}
+`;
+
 const nightHouse=`<svg class="night-house" viewBox="0 0 1536 1024" aria-hidden="true">
  <g stroke="var(--edge)" stroke-width="4" stroke-linejoin="round">
   <path fill="var(--wall)" d="M116 516H905L1167 191L1414 510V884H116Z"/>
@@ -201,8 +311,8 @@ const pack=`<rect x="176" y="602" width="148" height="270" rx="24" fill="#fafbfd
 const device=`<rect x="670" y="540" width="84" height="76" rx="18" fill="white" stroke="#e1e3e7" stroke-width="4"/><path d="M717 551L694 582H710L706 603L731 570H715Z" fill="#d08a31"/>`;
 const language=(h,c)=>['en','ro'].includes(c.language)?c.language:/^ro([-_]|$)/i.test(h?.language||h?.locale?.language||'')?'ro':'en';
 const strings={
- ro:{appearance:'Temă',auto:'Automat',light:'Luminoasă',dark:'Întunecată',noctis:'Noctis',mode:'Mod de calcul',direct:'Direct',calculated:'Calculat',solar_to_load:'Din panouri spre casă',calcHint:'Fără baterie. Alege puterea consumată direct din panouri, importul și exportul în W sau kW. Consumatorul suplimentar nu se adună la total.',conflict:'Verifică bateria',title:'Flux de energie',solar:'Producție',load:'Consum',grid_import:'Din rețea',grid_export:'Livrat în rețea',extra:'Consumator',battery:'Baterie',battery_soc:'Nivel baterie (%)',extra_name:'Nume consumator',extra_icon:'Pictogramă consumator',invert_battery:'Putere pozitivă la descărcare',optional:'Opțional',charge:'Încarcă',discharge:'Descarcă',idle:'Repaus',missing:'Fără date',setup:'Alege senzorii',imp:'↙ Import net',exp:'↗ Export net',balanced:'În echilibru',hint:'Alege senzori de putere în W sau kW. Pentru baterie, valorile pozitive indică încărcarea dacă nu inversezi semnul.'},
- en:{appearance:'Theme',auto:'Automatic',light:'Light',dark:'Dark',noctis:'Noctis',mode:'Power calculation',direct:'Direct',calculated:'Calculated',solar_to_load:'Solar to home',calcHint:'For systems without a battery. Select solar power used directly at home, grid import and export in W or kW. Appliance power is already included.',conflict:'Check battery',title:'Energy flow',solar:'Production',load:'Consumption',grid_import:'Grid import',grid_export:'Grid export',extra:'Appliance',battery:'Battery',battery_soc:'Battery level (%)',extra_name:'Appliance name',extra_icon:'Appliance icon',invert_battery:'Positive power means discharging',optional:'Optional',charge:'Charging',discharge:'Discharging',idle:'Idle',missing:'No data',setup:'Select sensors',imp:'↙ Net import',exp:'↗ Net export',balanced:'Balanced',hint:'Choose power sensors in W or kW. Positive battery values mean charging unless you reverse the sign.'}
+ ro:{weather:'Vreme',sun:'Soare',appearance:'Temă',auto:'Automat',light:'Luminoasă',dark:'Întunecată',noctis:'Noctis',mode:'Mod de calcul',direct:'Direct',calculated:'Calculat',solar_to_load:'Din panouri spre casă',calcHint:'Fără baterie. Alege puterea consumată direct din panouri, importul și exportul în W sau kW. Consumatorul suplimentar nu se adună la total.',conflict:'Verifică bateria',title:'Flux de energie',solar:'Producție',load:'Consum',grid_import:'Din rețea',grid_export:'Livrat în rețea',extra:'Consumator',battery:'Baterie',battery_soc:'Nivel baterie (%)',extra_name:'Nume consumator',extra_icon:'Pictogramă consumator',invert_battery:'Putere pozitivă la descărcare',optional:'Opțional',charge:'Încarcă',discharge:'Descarcă',idle:'Repaus',missing:'Fără date',setup:'Alege senzorii',imp:'↙ Import net',exp:'↗ Export net',balanced:'În echilibru',hint:'Alege senzori de putere în W sau kW. Pentru baterie, valorile pozitive indică încărcarea dacă nu inversezi semnul.'},
+ en:{weather:'Weather',sun:'Sun',appearance:'Theme',auto:'Automatic',light:'Light',dark:'Dark',noctis:'Noctis',mode:'Power calculation',direct:'Direct',calculated:'Calculated',solar_to_load:'Solar to home',calcHint:'For systems without a battery. Select solar power used directly at home, grid import and export in W or kW. Appliance power is already included.',conflict:'Check battery',title:'Energy flow',solar:'Production',load:'Consumption',grid_import:'Grid import',grid_export:'Grid export',extra:'Appliance',battery:'Battery',battery_soc:'Battery level (%)',extra_name:'Appliance name',extra_icon:'Appliance icon',invert_battery:'Positive power means discharging',optional:'Optional',charge:'Charging',discharge:'Discharging',idle:'Idle',missing:'No data',setup:'Select sensors',imp:'↙ Net import',exp:'↗ Net export',balanced:'Balanced',hint:'Choose power sensors in W or kW. Positive battery values mean charging unless you reverse the sign.'}
 };
 const main=['solar','grid_import','load','grid_export'];
 const calculated=c=>c.mode==='calculated'||(!c.mode&&!!c.solar_to_load);
@@ -263,7 +373,7 @@ const invEditorHTML=`<style>
  <div id="general-pane" role="tabpanel" aria-labelledby="general"><p></p><ha-form></ha-form></div>
  <div id="style-pane" role="tabpanel" aria-labelledby="style" hidden><ha-form></ha-form></div>
  <div id="inv-pane" role="tabpanel" aria-labelledby="inv" hidden><p></p><ha-form></ha-form></div>
- <small>Vantis Solar Flow Card · v1.6.0</small>`;
+ <small>Vantis Solar Flow Card · v1.7.0</small>`;
 class FluxEditor extends HTMLElement {
  constructor(){
   super();this.attachShadow({mode:'open'});
@@ -353,6 +463,7 @@ class FluxEditor extends HTMLElement {
    f.schema=[
 
     {name:'mode',required:true,selector:{select:{mode:'dropdown',options:['direct','calculated'].map(value=>({value,label:t[value]}))}}},
+    ...['weather','sun'].map(name=>({name,selector:{entity:{domain:name}}})),
     ...fields.map(name=>({
      name,required:required.includes(name),selector:name==='invert_battery'?{boolean:{}}:name==='extra_name'?{text:{}}:name==='extra_icon'?{icon:{}}:{entity:{domain:'sensor'}}
     }))
@@ -523,7 +634,7 @@ const histCSS=`
 `;
 function historyHTML(t){
  const heights=[12,10,9,11,14,20,43,58,51,35,28,40,54,60,44,37,42,58,83,98,79,51,31,20];
- return `<button class="hist-toggle" type="button"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></svg>${t.open}</button>
+ return `<div class="live-actions"><button type="button" class="weather-info" hidden></button><button class="hist-toggle" type="button"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></svg>${t.open}</button></div>
  </div><section class="history" hidden>
   <div class="history-top"><button class="hist-back">‹ ${t.back}</button><b>${t.open}</b><button class="refresh" aria-label="${t.retry}"><svg viewBox="0 0 24 24"><path d="M20 9a9 9 0 1 0 0 6M20 3v6h-6"/></svg></button></div>
   <div class="datebar"><button class="prev" aria-label="${t.prev}">‹</button><input type="date" aria-label="${t.date}"><button class="next" aria-label="${t.next}">›</button><button class="today">${t.today}</button></div>
@@ -555,10 +666,10 @@ class FluxSolar extends HTMLElement {
   this.invKeys=invFields.filter(k=>typeof c.inverter?.[k]==='string'&&c.inverter[k].trim());
   this.keys=[...main,...['battery','extra'].filter(k=>c[k])];
   const tile=k=>`<button type="button" class="${k}"><span class="row"><i>${icon(k.startsWith('grid')?'grid':k)}</i><em></em></span><strong></strong><label></label></button>`;
-  this.shadowRoot.innerHTML=`<style>${css}${histCSS}${invCss}${vantisCSS}</style><ha-card>
+  this.shadowRoot.innerHTML=`<style>${css}${histCSS}${invCss}${vantisCSS}${skyCSS}</style><ha-card data-sky="${!!(c.sun||c.weather)}">
    <button type="button" class="mini" aria-expanded="false">
-    <svg class="mini-house" viewBox="0 0 96 76" aria-hidden="true">
-     <circle cx="27" cy="14" r="7" fill="#ffda8b" stroke="none"/>
+    <svg class="mini-house" viewBox="${c.sun||c.weather?'0 -12 96 88':'0 0 96 76'}" aria-hidden="true">
+     ${c.sun||c.weather?'<g class="mini-sky" transform="translate(0 -10) scale(.24)" stroke="none"></g>':'<circle cx="27" cy="14" r="7" fill="#ffda8b" stroke="none"/>'}
      <path d="M7 39V68H89V39L69 16H17Z" fill="var(--wall,#f3f8ff)"/>
      <path d="M3 39L15 16H69L49 39ZM49 39L69 16L93 39" fill="var(--roof,#c6dff3)"/>
      <path d="M14 34L21 21H55L45 34ZM32 21L24 34M44 21L35 34" fill="var(--pv,#3c6597)"/>
@@ -566,11 +677,11 @@ class FluxSolar extends HTMLElement {
      <path class="trace" d="M30 35V54H57"/>
      <rect x="24" y="48" width="12" height="12" rx="3" fill="var(--panel,#fff)"/>
     </svg>
-    <span class="mini-info"><b></b><span class="mini-status"></span></span>
+    <span class="mini-info"><b></b><span class="mini-status"></span><span class="mini-weather" hidden></span></span>
     <span class="mini-values"><b></b><span class="mini-load"></span></span>
    </button><div class="live">
    <button class="fold" type="button" aria-label="${ui[lang].fold}"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 7L10 13L16 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-   <main><div class="scene">${nightHouse}
+   <main>${c.sun||c.weather?'<svg class="sky" viewBox="0 0 400 110" aria-hidden="true"></svg>':''}<div class="scene">${nightHouse}
     <svg class="wire" viewBox="0 0 1536 1024" aria-hidden="true">
      ${this.keys.map(wire).join('')}
      ${c.battery?pack:''}${c.extra?device:''}
@@ -581,6 +692,7 @@ class FluxSolar extends HTMLElement {
    <footer>${this.keys.slice(4).map(tile).join('')}</footer>${historyHTML(historyText[lang])}${invHTML(invText[lang],this.invKeys)}</ha-card>`;
   this.q=s=>this.shadowRoot.querySelector(s);
   this.currentLook=null;
+  this.skyKey=null;this.skyRefs=null;
   this.initHistory(lang);
   this.initInverter(lang);
   const q=this.q,mini=q('.mini'),fold=q('.fold');
@@ -617,6 +729,30 @@ class FluxSolar extends HTMLElement {
    el.title=derived?t.solar_to_load+' + '+t[k==='solar'?'grid_export':'grid_import']:id||t.setup;
    el.onclick=()=>this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:id},bubbles:true,composed:true}));
   });
+ }
+ updateSky(){
+  const c=this.cfg,h=this.h,q=this.q;
+  const refs=[h.states[c.sun],h.states[c.weather],h.config?.unit_system?.temperature];
+  if(this.skyRefs&&refs.every((r,i)=>r===this.skyRefs[i]))return;
+  this.skyRefs=refs;
+  const {condition,night,point,text,angle}=skyData(c,h,this.langKey,this.fmt);
+  q('ha-card').setAttribute('data-night',String(night));
+  const key=[condition,night,!!point].join('/');
+  const art=this.skyKey===key?null:skyArt(condition,night,!!point);
+  this.skyKey=key;
+  for(const layer of ['.sky','.mini-sky']){
+   const svg=q(layer);
+   if(!svg)continue;
+   if(art!=null)svg.innerHTML=art;
+   if(point)svg.querySelector('.sun-orbit').style.transform=`translate(${point[0]}px,${point[1]}px)`;
+  }
+  const link=q('.weather-info'),mini=q('.mini-weather'),t=strings[this.langKey];
+  const entityId=text?c.weather:c.sun;
+  link.hidden=!text&&!angle;
+  link.textContent=text||(angle?t.sun+' · '+angle:'');
+  link.title=[text,angle?t.sun+' (az / el) '+angle:''].filter(Boolean).join(' · ');
+  link.onclick=()=>this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId},bubbles:true,composed:true}));
+  mini.hidden=!text;mini.textContent=text;
  }
  initInverter(lang){
   const q=this.q,t=invText[lang],trigger=q('.inv-open'),back=q('.inv-back');
@@ -800,7 +936,8 @@ class FluxSolar extends HTMLElement {
    this.currentLook=look;
   }
   this.updateInverter();
-  const refs=[...this.keys,'battery_soc','solar_to_load'].map(state);
+  if(c.sun||c.weather)this.updateSky();
+  const refs=[...this.keys,'battery_soc','solar_to_load','weather'].map(state);
   if(this.last&&refs.every((r,i)=>r===this.last[i]))return;
   this.last=refs;
   const read=k=>{
@@ -829,7 +966,7 @@ class FluxSolar extends HTMLElement {
   this.q('.balance b').textContent=net==null?'':power(net);
   this.q('.mini-status').textContent=summary;
   this.q('.mini-values b').textContent=power(val.solar);
-  this.q('.mini').setAttribute('aria-label',[ui[lang].expand,t.solar+' '+power(val.solar),t.load+' '+power(val.load),summary].join(' · '));
+  this.q('.mini').setAttribute('aria-label',[ui[lang].expand,t.solar+' '+power(val.solar),t.load+' '+power(val.load),summary,this.q('.mini-weather').textContent].filter(Boolean).join(' · '));
   this.q('.mini-load').textContent=t.load+' '+power(val.load);
   const wires=this.shadowRoot.querySelectorAll('.wire g');
   this.keys.forEach((k,i)=>{

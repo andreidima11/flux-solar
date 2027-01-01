@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 400 350" fill="none">
+ <style>.sun-core{filter:drop-shadow(0 0 7px #ffae38)}
+.sun-rays{animation:solar-spin 46s linear infinite;transform-origin:0 0}
+.stars,.moon{animation:glimmer 4s ease-in-out infinite alternate}
+.cloud,.fog{animation:drift 9s ease-in-out infinite alternate}
+.c1{animation-duration:12s;animation-delay:-7s}.c2{animation-delay:-4s}
+.rain,.hail,.snow{animation:shower 1s linear infinite}
+.snow{animation:flurry 3s ease-in-out infinite}.hail{animation-duration:.73s}
+.bolt{animation:thunder 6s ease infinite}
+.breeze{stroke-dasharray:50 100;animation:gust 3s linear infinite}
+.fog{opacity:.55}
+@keyframes solar-spin{to{transform:rotate(360deg)}}
+@keyframes drift{from{transform:translateX(-11px)}to{transform:translateX(10px)}}
+@keyframes glimmer{from{opacity:.62}to{opacity:1}}
+@keyframes shower{0%{opacity:0}25%,68%{opacity:1}100%{opacity:0;transform:translate(-9px,20px)}}
+@keyframes flurry{0%{opacity:0}45%{opacity:1;transform:translate(5px,12px)}100%{opacity:0;transform:translate(-3px,25px)}}
+@keyframes thunder{0%,55%,100%{opacity:.28}60%,67%{opacity:1}}
+@keyframes gust{to{stroke-dashoffset:-150}}
+@media(prefers-reduced-motion:reduce){.sky *,.mini-sky *{animation:none!important;transition:none!important}}
+
+ .dash{animation:pulse 1.2s linear infinite}
+ @keyframes pulse{to{stroke-dashoffset:-95}}
+ @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ </style>
+ <defs><linearGradient id="sky" x2=".4" y2="1"><stop stop-color="#172c46"/><stop offset="1" stop-color="#0a111c"/></linearGradient></defs>
+ <rect width="400" height="350" rx="18" fill="url(#sky)"/>
+ <g class="sky" transform="translate(0 6)"><g class="sun-orbit" transform="translate(155.0689333257093 43.53608527675008)" opacity="1">
+  <circle r="30" fill="#ffb745" opacity=".09"/><circle r="21" fill="#ffc650" opacity=".15"/>
+  <g class="sun-rays" stroke="#ffca68" stroke-width="2.2" stroke-linecap="round"><path transform="rotate(0)" d="M0 -17v-6"/><path transform="rotate(30)" d="M0 -17v-3"/><path transform="rotate(60)" d="M0 -17v-6"/><path transform="rotate(90)" d="M0 -17v-3"/><path transform="rotate(120)" d="M0 -17v-6"/><path transform="rotate(150)" d="M0 -17v-3"/><path transform="rotate(180)" d="M0 -17v-6"/><path transform="rotate(210)" d="M0 -17v-3"/><path transform="rotate(240)" d="M0 -17v-6"/><path transform="rotate(270)" d="M0 -17v-3"/><path transform="rotate(300)" d="M0 -17v-6"/><path transform="rotate(330)" d="M0 -17v-3"/></g>
+  <circle class="sun-core" fill="#ffca60" r="13"/><circle fill="#ffe89c" cy="-2" r="11"/>
+ </g><g transform="translate(51 35) scale(0.76)"><g class="cloud c0">
+   <path d="M15 38a13 13 0 0 1 0-26A17 17 0 0 1 47 10a12 12 0 0 1 19 6 11 11 0 1 1 1 22Z" fill="#9cb9d4"/>
+   <path d="M14 30a9 9 0 0 1 2-18A17 17 0 0 1 47 10a12 12 0 0 1 19 6 8 8 0 1 1 1 14Z" fill="#e3f2ff"/>
+   </g></g><g transform="translate(249 24) scale(1.02)"><g class="cloud c1">
+   <path d="M15 38a13 13 0 0 1 0-26A17 17 0 0 1 47 10a12 12 0 0 1 19 6 11 11 0 1 1 1 22Z" fill="#9cb9d4"/>
+   <path d="M14 30a9 9 0 0 1 2-18A17 17 0 0 1 47 10a12 12 0 0 1 19 6 8 8 0 1 1 1 14Z" fill="#e3f2ff"/>
+   </g></g></g>
+ <g transform="translate(0 83) scale(.26041667)" stroke-linecap="round"> <g stroke="#6483a5" stroke-width="4" stroke-linejoin="round">
+  <path fill="#20344c" d="M116 516H905L1167 191L1414 510V884H116Z"/>
+  <path fill="#324e70" d="M87 516L175 247H1100L889 534H87Z"/>
+  <path fill="#20344c" d="M901 884V512L1167 191L1414 512V884Z"/>
+  <path fill="#324e70" d="M879 514L1167 173L1451 511L1430 532L1167 214L903 535Z"/>
+  <path fill="#132941" stroke="#77aeef" d="M236 282H868L911 477H177Z"/>
+  <path stroke="#77aeef" d="M207 376H889M392 282L360 477M552 282L547 477M712 282L731 477"/>
+  <rect x="463" y="625" width="117" height="113" rx="26" fill="#324e70"/>
+  <rect x="500" y="664" width="44" height="15" rx="7" stroke="none" fill="#8dbfff"/>
+  <path stroke-width="3" d="M64 885H1472"/>
+ </g>
+ <g fill="#eab576" fill-opacity=".29" stroke="#f6ce93" stroke-width="5">
+  <rect x="1083" y="386" width="166" height="122" rx="4"/>
+  <rect x="1003" y="567" width="316" height="247" rx="4"/>
+ </g>
+ <path stroke="#f7dbad" stroke-width="5" d="M1159 568V630"/>
+ <path fill="#ffe2ae" style="filter:drop-shadow(0 10px 24px #ffc060)" d="M1108 681a51 51 0 0 1 102 0Z"/>
+ <path d="M522 476V624" stroke="#46dda9" stroke-width="11"/><path class="dash" d="M522 476V624" stroke="#fff" stroke-width="7" stroke-dasharray="14 81"/><path d="M544 739V788Q544 818 574 818H738Q768 818 768 848V1024" stroke="#46dda9" stroke-width="11"/><path class="dash" d="M544 739V788Q544 818 574 818H738Q768 818 768 848V1024" stroke="#fff" stroke-width="7" stroke-dasharray="14 81"/><path d="M580 678H997" stroke="#ffc06d" stroke-width="11"/><path class="dash" d="M580 678H997" stroke="#fff" stroke-width="7" stroke-dasharray="14 81"/></g></svg>

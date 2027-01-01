@@ -6,7 +6,22 @@ The illustrated house shows live paths between the rooftop panels, inverter, gri
 
 ![Vantis compact and expanded views with Noctis history, illustrative readings](https://raw.githubusercontent.com/andreidima11/flux-solar/main/preview.png)
 
-**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.6.0](https://github.com/andreidima11/flux-solar/releases/tag/v1.6.0)**
+**[Instalare și configurare în română](INSTALARE.md)** · **[Download v1.7.0](https://github.com/andreidima11/flux-solar/releases/tag/v1.7.0)**
+
+## Animated weather and sun
+
+<img src="https://raw.githubusercontent.com/andreidima11/flux-solar/main/weather.svg" alt="Animated solar flow with a partly cloudy sky above the roof" width="400">
+
+The illustration uses example readings. In **Entities**, select **Weather** and **Sun** independently. Both fields start empty. In YAML, add these lines to your existing power sensors and substitute your own entity IDs.
+
+```yaml
+weather: weather.home
+sun: sun.sun
+```
+
+- **Weather** supplies the current condition and temperature. Tap the weather reading beside History for entity details. Clouds, rain, snow, hail, fog, wind and lightning respond to the reported condition. With weather alone, sunny and partly cloudy skies use a decorative sun.
+- **Sun** uses azimuth and elevation, with east on the left and west on the right. Height follows elevation. This is a compressed sky projection independent of the illustrated roof direction. The sun disappears below the horizon. The moon and stars are decorative. When a selected Sun entity lacks coordinates, the card does not invent a position.
+- With Sun alone, the reading next to History shows azimuth followed by elevation in degrees. The sky works in both views and respects reduced motion. Leaving both fields empty keeps the previous layout.
 
 ## Compact dashboard
 
