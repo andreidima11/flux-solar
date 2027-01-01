@@ -20,7 +20,11 @@ Cardul adună puterea din panouri spre casă cu importul pentru a afla consumul 
 
 Cardurile noi pornesc cu tema Vantis. Cele existente își păstrează tema. Pentru a folosi noul aspect, deschide **Aspect** și alege **Vantis**. Poți selecta dimensiunea, limba și titlul compact. Limba automată urmează Home Assistant și folosește engleza când limba nu este româna.
 
-Pentru afișare compactă, activează **Vedere compactă** și lasă înălțimea automată. Apasă cardul pentru a vedea casa, apoi săgeata de sub casă sau Escape pentru a reveni. În YAML poți adăuga aceste opțiuni la senzorii existenți.
+Pentru afișare compactă, activează **Vedere compactă** și lasă înălțimea automată. În stânga apare casa în miniatură, iar în dreapta vezi producția, consumul și sensul schimbului cu rețeaua. Pe un card îngust, dacă ai configurat vremea și ai date despre temperatură, animația indică starea vremii și temperatura rămâne vizibilă. Apasă cardul pentru a extinde imaginea, apoi săgeata de sub casă sau Escape pentru a reveni.
+
+![Exemple de zi și de noapte cu date simulate](compact.png)
+
+În YAML poți adăuga aceste opțiuni la senzorii existenți.
 
 ```yaml
 appearance: vantis
@@ -45,7 +49,7 @@ sun: sun.sun
 
 Apasă pe vreme lângă **Istoric** pentru detalii. Dacă ai configurat doar Soare, aici apar azimutul și elevația, în această ordine. Animațiile respectă opțiunea de reducere a mișcării din sistem.
 
-## Aspectul cerului în v1.9.0
+## Aspectul cerului
 
 Cerul rămâne liber în partea de sus. Producția apare deasupra panourilor, iar consumul deasupra casei. Liniile subțiri leagă valorile de acoperiș. Importul și exportul apar doar sub casă în vederea extinsă. Pentru nori și ploaie folosește entitatea **Vreme** deja selectată. Nu ai nevoie de un senzor de vânt separat.
 

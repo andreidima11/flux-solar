@@ -1,4 +1,4 @@
-// Vantis Solar Flow Card 1.9.0 • Lovelace • fără dependențe
+// Vantis Solar Flow Card 1.9.1 • Lovelace • fără dependențe
 (() => {
 const icons = {
  solar:'M8 7a4 4 0 0 1 8 0M12 1v1M4 4l1 1m14 0 1-1M4 10h16l2 10H2zM9 10 8 20m7-10 1 10M3 15h18',
@@ -101,21 +101,55 @@ ha-card[data-look=vantis]{
 [data-look=vantis] .hist-toggle{background:transparent;color:var(--accent);box-shadow:none}
 ha-card button.fold{margin:0 auto 2cqw;width:93%;height:auto;min-height:32px;align-items:center;justify-content:center;padding:0;background:transparent;box-shadow:none;border:0;color:var(--accent,#175a97)}
 .fold svg{transform:rotate(180deg)}
-ha-card button.mini{width:100%;height:auto;display:grid;grid-template-columns:24% 1fr auto;align-items:center;gap:3%;padding:clamp(10px,4cqw,18px);background:radial-gradient(ellipse 42% 140% at 11% 60%,#2277c738,transparent 82%);border:0;box-shadow:none;border-radius:0}
+/* Compact view. The whole banner is one accessible expand button. */
+ha-card button.mini{
+ --mc:#087455;--dim:#415b72;--line:#31556b27;--base:#f1f7fc;--haze:#bad9ef;
+ width:100%;height:auto;min-height:clamp(90px,28cqw,136px);position:relative;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;
+ gap:clamp(7px,2.2cqw,13px) 2cqw;padding:3.3cqw 4cqw 3.3cqw 37%;
+ background:linear-gradient(102deg,var(--haze),var(--base) 47%);box-shadow:none;
+ border:0;border-radius:0;font-variant-numeric:tabular-nums;isolation:isolate
+}
+ha-card.night button.mini{--mc:#89edbf;--dim:var(--muted);--line:#c1ddfc26;--base:var(--sky);--haze:#294665}
+ha-card[data-classic=true] button.mini{--base:var(--card-background-color,transparent);--dim:var(--secondary-text-color);color:var(--primary-text-color)}
 .mini:focus-visible{outline-offset:-3px}
-.mini-house{width:100%;fill:none;stroke:var(--accent,#29628e);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.mini-house .trace{stroke:var(--ring,#147858);stroke-width:3;opacity:.25}
-[data-sun=on] .trace{opacity:1;stroke-dasharray:6 5;animation:trace 1.4s linear infinite}
-@keyframes trace{to{stroke-dashoffset:-22}}
-@media(prefers-reduced-motion:reduce){.mini-house .trace{animation:none}}
-.mini-info,.mini-values{display:grid;gap:1.2cqw;min-width:0}
-.mini-info b{font-size:clamp(13px,4.1cqw,18px);letter-spacing:-.025em;font-weight:620}
-.mini-values{text-align:right}
-.mini-values b{font-size:clamp(16px,5.1cqw,23px);color:var(--ring,#147858)}
-.mini-status,.mini-load{font-size:clamp(11px,3.2cqw,14px);color:var(--muted,#455767);overflow-wrap:anywhere}
-.mini-load{white-space:nowrap}
-.mini-info b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@container(max-width:330px){ha-card button.mini{grid-template-columns:19% minmax(0,1fr) auto;gap:2%;padding:10px}.mini-load{font-size:10px}}
+.mini:active{transform:none}
+.mini-landscape{position:absolute;inset:0 auto 0 0;width:41%;pointer-events:none;overflow:hidden;mask-image:linear-gradient(90deg,black 77%,transparent);-webkit-mask-image:linear-gradient(90deg,black 77%,transparent)}
+.mini-landscape .mini-sky{position:absolute;top:0;left:0;width:90%;height:39%;overflow:hidden;mask-image:linear-gradient(black 68%,transparent);-webkit-mask-image:linear-gradient(black 68%,transparent)}
+.mini-sky .sun-core{r:17px}
+.mini-landscape .mini-house{position:absolute;bottom:1%;left:3%;width:84%;height:79%;overflow:visible}
+[data-sky=false] .mini-landscape .mini-house{height:92%;bottom:4%}
+.mini-line{fill:none;stroke-width:18;stroke-linecap:round;stroke:#7796ae80}
+[data-sun=on] .mini-pv{stroke:#22cb8a}
+[data-demand=on] .mini-use{stroke:#ffb352}
+.mini-pulse{fill:none;stroke:white;stroke-width:10;stroke-dasharray:20 102;stroke-linecap:round;opacity:0}
+[data-sun=on] .mini-pv+.mini-pulse,[data-demand=on] .mini-use+.mini-pulse{opacity:1;animation:mini-flow 1.65s linear infinite}
+@keyframes mini-flow{to{stroke-dashoffset:-122}}
+@media(prefers-reduced-motion:reduce){.mini .mini-pulse{animation:none}}
+.mini-reading{display:grid;min-width:0;gap:1cqw;line-height:1.15;align-content:center}
+.mini-reading>span{display:block;color:var(--dim);font-size:clamp(11px,3.35cqw,16px);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}
+.mini-reading>b{font-size:clamp(14px,5.55cqw,28px);font-weight:620;letter-spacing:-.04em;white-space:nowrap}
+.mini-reading>b[data-long=true]{font-size:clamp(12px,4.35cqw,23px)}
+.mini-reading small{margin-left:.3em;font-size:.58em;letter-spacing:0;font-weight:475}
+.mini-pv-value{color:var(--mc)}
+.mini-demand{text-align:right}
+.mini-details{display:flex;align-items:center;gap:1.3cqw;grid-column:1/-1;min-width:0;border-top:1px solid var(--line);padding-top:2cqw;color:var(--dim);font-size:clamp(10px,3cqw,14px);line-height:1.3;letter-spacing:-.012em}
+.mini-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;flex-shrink:0;font-weight:550}
+.mini-weather{min-width:0;display:flex;align-items:center;margin-left:auto;justify-content:flex-end;gap:1cqw;white-space:nowrap}
+.mini-temp{flex:none;color:inherit;font-weight:550}
+.mini-condition{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mini-weather[data-brief=true] .mini-condition{display:none}
+@container(max-width:355px){
+ .mini-weather:has(.mini-temp:not(:empty)) .mini-condition{display:none}
+ ha-card button.mini{padding-right:3cqw;padding-left:36%;column-gap:1cqw}
+}
+@container(max-width:265px){
+ ha-card button.mini{min-height:76px;padding:3cqw 3cqw 3cqw 31%}
+ .mini-landscape{width:34%}
+ .mini-details,.mini-reading>span{font-size:9px}
+ .mini-reading>b{font-size:5.3cqw}
+ .mini-reading>b[data-long=true]{font-size:4.2cqw}
+}
 [data-size=small] .scene button.inv-open:before{width:6.4cqw;height:6.18cqw}
 `;
 // Orthographic projection onto the east-west and vertical axes. HA azimuth
@@ -261,26 +295,27 @@ function skyArt(condition,night,showSun,id='sky'){
 }
 const skyCSS=`
 /* Readings follow the two roof anchors, leaving the full sky free. */
-ha-card main{
+ha-card main,ha-card .mini-landscape{
  --lit:#ffffff;--face:#e3e8ec;--shade:#a7b5c3;--glass:#7894a7;--room:#f9e1b5;--glow:.62;
  --pv-text:#087455;--sub:#43576b;--home:#172f46;
  padding-top:11cqw;
  background:linear-gradient(180deg,#c8e3fc 0%,#edf5fb 44%,#e0e9f1 76%,transparent 100%)
 }
-ha-card[data-sky=true] main{padding-top:34cqw;background:linear-gradient(180deg,#8ebfea 0%,#d1e8fc 28%,#f0f6fc 57%,#dce7ef 84%,transparent 100%)}
-ha-card.night main{
+ha-card[data-sky=true] main,ha-card[data-sky=true] .mini-landscape{padding-top:34cqw;background:linear-gradient(180deg,#8ebfea 0%,#d1e8fc 28%,#f0f6fc 57%,#dce7ef 84%,transparent 100%)}
+ha-card.night main,ha-card.night .mini-landscape{
  --lit:#8ca9c6;--face:#526b85;--shade:#2c425c;--glass:#42536a;--room:#f0b970;--glow:.9;
  --sub:#cbd9ed;--pv-text:#88f5c5;--home:#f3f8ff;
  background:linear-gradient(180deg,#142438 0%,#274264 38%,#203651 69%,transparent 100%)
 }
-ha-card[data-look=noctis] main{background:linear-gradient(180deg,#263a54,#3b5371 46%,#344b67 75%,transparent)}
-ha-card[data-look=dark] main{background:linear-gradient(180deg,#101821,#263545 49%,transparent)}
-ha-card[data-night=true] main{
+ha-card[data-look=noctis] main,ha-card[data-look=noctis] .mini-landscape{background:linear-gradient(180deg,#263a54,#3b5371 46%,#344b67 75%,transparent)}
+ha-card[data-look=dark] main,ha-card[data-look=dark] .mini-landscape{background:linear-gradient(180deg,#101821,#263545 49%,transparent)}
+ha-card[data-night=true] main,ha-card[data-night=true] .mini-landscape{
  --lit:#7890aa;--face:#425977;--shade:#22344b;--glass:#504746;--room:#ebad66;--glow:1;
  --sub:#cedcf3;--pv-text:#94f3ca;--home:#f0f6ff;
  background:linear-gradient(180deg,#0b172b,#1d3657 42%,#1a2e47 78%,transparent)
 }
 ha-card[data-size=small] .scene{margin:0 8%}
+ha-card .mini .mini-landscape{padding-top:0}
 .house{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sky{position:absolute;left:0;top:0;width:100%;height:auto;overflow:hidden;pointer-events:none;mask-image:linear-gradient(#000 61%,transparent 100%);-webkit-mask-image:linear-gradient(#000 61%,transparent 100%)}
 .live-metrics{position:absolute;inset:0;pointer-events:none}
@@ -337,7 +372,6 @@ ha-card[data-size=large] .stats strong{font-size:6.25cqw}
 .live-actions .hist-toggle{margin:0;flex:1}
 .live-actions .weather-info{height:auto;justify-content:center;align-items:center;font-size:3.3cqw;font-weight:550;text-align:center;flex:1.55;overflow-wrap:anywhere;line-height:1.3}
 .live-actions .weather-info[hidden]+.hist-toggle{flex:1}
-.mini-weather{font-size:clamp(10px,3cqw,13px);color:var(--muted,#455767);overflow-wrap:anywhere}
 `;
 
 const house=`<svg class="house" viewBox="0 0 1536 1024" fill="none" stroke-linejoin="round" aria-hidden="true">
@@ -432,6 +466,12 @@ const house=`<svg class="house" viewBox="0 0 1536 1024" fill="none" stroke-linej
  <rect x="496" y="662" width="51" height="18" rx="9" fill="#253544"/>
  <circle cx="534" cy="671" r="5" fill="#58edb0"/>
 </svg>`;
+// Reuse the full silhouette. Omit fine patterns that alias on small screens.
+const compactHouse=house.replace('class="house"','class="mini-house"')
+ .replaceAll('vs-','vsm-')
+ .replace(/<[^<>]+fill="url\(#vsm-(?:laths|pvgrid)\)"[^<>]*\/>/g,'')
+ .replace('</svg>',`<path class="mini-line mini-pv" d="M522 476V624"/><path class="mini-pulse" d="M522 476V624"/>
+ <path class="mini-line mini-use" d="M580 678H997"/><path class="mini-pulse" d="M580 678H997"/></svg>`);
 const ui={
  ro:{tab:'Aspect',language:'Limbă',size:'Dimensiune',small:'Mică',medium:'Medie',large:'Mare',compact:'Vedere compactă',expand:'Extinde',fold:'Restrânge',classic:'Clasic',name:'Titlu în modul compact',defaultName:'Energie solară'},
  en:{tab:'Appearance',language:'Language',size:'Size',small:'Small',medium:'Medium',large:'Large',compact:'Compact view',expand:'Expand',fold:'Collapse',classic:'Classic',name:'Compact title',defaultName:'Solar power'}
@@ -523,7 +563,7 @@ const invEditorHTML=`<style>
  <div id="general-pane" role="tabpanel" aria-labelledby="general"><p></p><ha-form></ha-form></div>
  <div id="style-pane" role="tabpanel" aria-labelledby="style" hidden><ha-form></ha-form></div>
  <div id="inv-pane" role="tabpanel" aria-labelledby="inv" hidden><p></p><ha-form></ha-form></div>
- <small>Vantis Solar Flow Card · v1.9.0</small>`;
+ <small>Vantis Solar Flow Card · v1.9.1</small>`;
 class FluxEditor extends HTMLElement {
  constructor(){
   super();this.attachShadow({mode:'open'});
@@ -818,17 +858,13 @@ class FluxSolar extends HTMLElement {
   const tile=k=>`<button type="button" class="${k}"><span class="row"><i>${icon(k.startsWith('grid')?'grid':k)}</i><em></em></span><strong></strong><label></label></button>`;
   this.shadowRoot.innerHTML=`<style>${css}${histCSS}${invCss}${vantisCSS}${skyCSS}</style><ha-card data-sky="${!!(c.sun||c.weather)}">
    <button type="button" class="mini" aria-expanded="false">
-    <svg class="mini-house" viewBox="${c.sun||c.weather?'0 -12 96 88':'0 0 96 76'}" aria-hidden="true">
-     ${c.sun||c.weather?'<svg class="mini-sky" x="0" y="-11" width="96" height="28" viewBox="0 0 400 117" overflow="hidden" stroke="none"></svg>':'<circle cx="27" cy="14" r="7" fill="#ffda8b" stroke="none"/>'}
-     <path d="M7 39V68H89V39L69 16H17Z" fill="var(--wall,#f3f8ff)"/>
-     <path d="M3 39L15 16H69L49 39ZM49 39L69 16L93 39" fill="var(--roof,#c6dff3)"/>
-     <path d="M14 34L21 21H55L45 34ZM32 21L24 34M44 21L35 34" fill="var(--pv,#3c6597)"/>
-     <path d="M59 47H78V60H59Z" fill="#ffca82" stroke="none"/>
-     <path class="trace" d="M30 35V54H57"/>
-     <rect x="24" y="48" width="12" height="12" rx="3" fill="var(--panel,#fff)"/>
-    </svg>
-    <span class="mini-info"><b></b><span class="mini-status"></span><span class="mini-weather" hidden></span></span>
-    <span class="mini-values"><b></b><span class="mini-load"></span></span>
+    <span class="mini-landscape" aria-hidden="true">
+     ${c.sun||c.weather?'<svg class="mini-sky" viewBox="0 0 400 117" preserveAspectRatio="xMidYMid meet" fill="none" stroke="none"></svg>':''}
+     ${compactHouse}
+    </span>
+    <span class="mini-reading"><span class="mini-name"></span><b class="mini-pv-value"></b></span>
+    <span class="mini-reading mini-demand"><span>${t.load}</span><b class="mini-load"></b></span>
+    <span class="mini-details"><span class="mini-status"></span><span class="mini-weather" hidden><span class="mini-condition"></span><span class="mini-temp"></span></span></span>
    </button><div class="live">
    <main>${c.sun||c.weather?'<svg class="sky" viewBox="0 0 400 154" aria-hidden="true"></svg>':''}<div class="scene">${house}
     <svg class="wire" viewBox="0 0 1536 1024" aria-hidden="true">
@@ -850,7 +886,7 @@ class FluxSolar extends HTMLElement {
   const q=this.q,mini=q('.mini'),fold=q('.fold');
   q('ha-card').setAttribute('data-classic',String((c.appearance??c.theme)==='classic'));
   q('ha-card').setAttribute('data-size',c.size||'medium');
-  q('.mini-info b').textContent=c.name||ui[lang].defaultName;
+  q('.mini-name').textContent=c.name||t.solar;
   mini.title=ui[lang].expand;
   fold.hidden=!c.compact;
   const expand=(open,focus=true)=>{
@@ -906,7 +942,12 @@ class FluxSolar extends HTMLElement {
   link.textContent=text||(angle?t.sun+' · '+angle:'');
   link.title=[text,angle?t.sun+' (az / el) '+angle:''].filter(Boolean).join(' · ');
   link.onclick=()=>this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId},bubbles:true,composed:true}));
-  mini.hidden=!text;mini.textContent=text;
+  mini.hidden=!text;
+  const [conditionText,temperature='']=text.split(' · ');
+  q('.mini-condition').textContent=conditionText;
+  q('.mini-temp').textContent=temperature;
+  mini.title=text;
+  mini.setAttribute('data-brief',String(!!temperature&&text.length>22));
  }
  initInverter(lang){
   const q=this.q,t=invText[lang],trigger=q('.inv-open'),back=q('.inv-back');
@@ -1117,9 +1158,16 @@ class FluxSolar extends HTMLElement {
   this.q('ha-card').setAttribute('data-flow',net>0?'in':net<0?'out':'idle');
   this.q('ha-card').setAttribute('data-sun',Math.abs(val.solar)>0?'on':'off');
   this.q('.mini-status').textContent=summary;
-  this.q('.mini-values b').textContent=power(val.solar);
-  this.q('.mini').setAttribute('aria-label',[ui[lang].expand,t.solar+' '+power(val.solar),t.load+' '+power(val.load),summary,this.q('.mini-weather').textContent].filter(Boolean).join(' · '));
-  this.q('.mini-load').textContent=t.load+' '+power(val.load);
+  this.q('ha-card').setAttribute('data-demand',Math.abs(val.load)>0?'on':'off');
+  for(const [selector,n] of [['.mini-pv-value',val.solar],['.mini-load',val.load]]){
+   const el=this.q(selector),reading=power(n),split=reading.lastIndexOf(' ');
+   el.textContent=split<0?reading:reading.slice(0,split);
+   el.setAttribute('data-long',String(split>5));
+   if(split>=0){
+    const unit=document.createElement('small');unit.textContent=reading.slice(split);el.append(unit);
+   }
+  }
+  this.q('.mini').setAttribute('aria-label',[ui[lang].expand,c.name,t.solar+' '+power(val.solar),t.load+' '+power(val.load),summary,this.q('.mini-weather').title].filter(Boolean).join(' · '));
   const wires=this.shadowRoot.querySelectorAll('.wire g');
   this.keys.forEach((k,i)=>{
    let v=val[k], status=['','↑','→','↓'][i]||'';
